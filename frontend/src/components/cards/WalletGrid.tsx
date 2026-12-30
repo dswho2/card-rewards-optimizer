@@ -18,12 +18,11 @@ import type { Card } from '@/types';
 
 interface WalletCardProps {
   card: Card;
-  dimmed: boolean;
   onRemove: (card: Card) => void;
   onPoint: (cardId: string | null) => void;
 }
 
-function WalletCard({ card, dimmed, onRemove, onPoint }: WalletCardProps) {
+function WalletCard({ card, onRemove, onPoint }: WalletCardProps) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } =
     useSortable({ id: card.id });
   const router = useRouter();
@@ -38,7 +37,7 @@ function WalletCard({ card, dimmed, onRemove, onPoint }: WalletCardProps) {
       onPointerEnter={(event) => event.pointerType === 'mouse' && onPoint(card.id)}
       onPointerLeave={() => onPoint(null)}
     >
-      <div className={cn('transition duration-300', dimmed && 'opacity-30 saturate-50', isDragging && 'scale-105')}>
+      <div className={cn('transition duration-300', isDragging && 'scale-105')}>
         {/* Click for details or drag to move. The name and handle below do the same for the keyboard. */}
         <div
           {...listeners}
@@ -98,14 +97,12 @@ function WalletCard({ card, dimmed, onRemove, onPoint }: WalletCardProps) {
 
 interface WalletGridProps {
   cards: Card[];
-  /** When set, the other cards fade back. */
-  highlightedId: string | null;
   onRemove: (card: Card) => void;
   onReorder: (cards: Card[]) => void;
   onPoint: (cardId: string | null) => void;
 }
 
-export default function WalletGrid({ cards, highlightedId, onRemove, onReorder, onPoint }: WalletGridProps) {
+export default function WalletGrid({ cards, onRemove, onReorder, onPoint }: WalletGridProps) {
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
     // A short hold, so swiping over a card still scrolls the page
@@ -128,7 +125,6 @@ export default function WalletGrid({ cards, highlightedId, onRemove, onReorder, 
             <WalletCard
               key={card.id}
               card={card}
-              dimmed={highlightedId !== null && highlightedId !== card.id}
               onRemove={onRemove}
               onPoint={onPoint}
             />

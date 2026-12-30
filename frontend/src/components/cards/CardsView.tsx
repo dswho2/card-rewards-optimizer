@@ -18,9 +18,9 @@ import AddCardDialog from './AddCardDialog';
 import BonusSettings from './BonusSettings';
 import CardView from './CardView';
 import CategoriesDialog from './CategoriesDialog';
-import CoverageList from './CoverageList';
 import EmptyWallet from './EmptyWallet';
 import WalletGrid from './WalletGrid';
+import RewardMap from './map/RewardMap';
 
 export default function CardsView() {
   const { cards, isSample, loading, error, refetchCards } = useWallet();
@@ -30,8 +30,6 @@ export default function CardsView() {
   const [adding, setAdding] = useState(false);
   const [editingCategories, setEditingCategories] = useState(false);
   const openedId = useSearchParams().get('card');
-  // Pointing at a category lights up its card, and pointing at a card lights up its categories
-  const [category, setCategory] = useState<string | null>(null);
   const [cardId, setCardId] = useState<string | null>(null);
 
   const settings = useCardSettings();
@@ -41,7 +39,6 @@ export default function CardsView() {
     const categories = allCategories(order).filter((name) => !hidden.includes(name));
     return pickCards(cards, categories, settings, centsPerPoint);
   }, [cards, order, hidden, settings, centsPerPoint]);
-  const categoryCardId = picks.find((pick) => pick.category === category)?.card.id ?? null;
 
   if (loading) {
     return (
@@ -75,7 +72,7 @@ export default function CardsView() {
   if (cards.length === 0) return <EmptyWallet />;
 
   const fees = cards.reduce((sum, card) => sum + card.annual_fee, 0);
-  const pointedCard = cards.find((card) => card.id === (categoryCardId ?? cardId)) ?? cards[0];
+  const pointedCard = cards.find((card) => card.id === cardId) ?? cards[0];
 
   return (
     <>
@@ -97,7 +94,6 @@ export default function CardsView() {
 
       <WalletGrid
         cards={cards}
-        highlightedId={categoryCardId}
         onRemove={remove}
         onReorder={reorder}
         onPoint={setCardId}
@@ -110,7 +106,7 @@ export default function CardsView() {
           <div>
             <h2 className="text-2xl font-semibold tracking-tight">Which card to use</h2>
             <p className="mt-2 text-muted">
-              The most you can get back in each category, with points counted at your values.
+              Point at a category to compare your cards, or click it to sort them. Points count at your values.
             </p>
           </div>
           <Button variant="secondary" onClick={() => setEditingCategories(true)}>
@@ -118,7 +114,7 @@ export default function CardsView() {
           </Button>
         </div>
         {picks.length > 0 ? (
-          <CoverageList picks={picks} pointed={category} pointedCardId={cardId} onPoint={setCategory} />
+          <RewardMap cards={cards} picks={picks} />
         ) : (
           <p className="rounded-3xl border border-dashed p-8 text-center text-muted">Every category is hidden.</p>
         )}

@@ -21,14 +21,19 @@ export const DEFAULT_QUICK_PICKS: QuickPick[] = [
 /** Left out of My cards until the user adds them, because few cards pay extra for them. */
 const DEFAULT_HIDDEN = ['Drugstores', 'Utilities'];
 
+/** How rewards are drawn in My cards. */
+export type RewardView = 'lights' | 'skyline';
+
 interface Preferences extends CardSettings {
   quickPicks: QuickPick[];
   categoryOrder: string[];
   hiddenCategories: string[];
+  rewardView: RewardView;
   setQuickPicks: (picks: QuickPick[]) => void;
   setCategoryOrder: (order: string[]) => void;
   toggleCategory: (category: string) => void;
   resetCategories: () => void;
+  setRewardView: (view: RewardView) => void;
   toggleActivated: (quarter: string) => void;
   choose: (cardId: string, category: string) => void;
 }
@@ -43,6 +48,7 @@ export const usePreferences = create<Preferences>()(
       quickPicks: DEFAULT_QUICK_PICKS,
       categoryOrder: [...CATEGORIES],
       hiddenCategories: DEFAULT_HIDDEN,
+      rewardView: 'lights',
       activated: [],
       choices: {},
       setQuickPicks: (quickPicks) => set({ quickPicks }),
@@ -50,6 +56,7 @@ export const usePreferences = create<Preferences>()(
       toggleCategory: (category) =>
         set((state) => ({ hiddenCategories: toggle(state.hiddenCategories, category) })),
       resetCategories: () => set({ categoryOrder: [...CATEGORIES], hiddenCategories: DEFAULT_HIDDEN }),
+      setRewardView: (rewardView) => set({ rewardView }),
       toggleActivated: (quarter) => set((state) => ({ activated: toggle(state.activated, quarter) })),
       choose: (cardId, category) =>
         set((state) => ({ choices: { ...state.choices, [cardId]: category } })),
