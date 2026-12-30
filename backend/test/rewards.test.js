@@ -5,7 +5,7 @@ const RewardCalculator = require('../services/rewardCalculator');
 const { isActive, bestRate, rewardsInEffect, activateBy, cleanCardSettings } = require('../services/rewardRules');
 const CategoryService = require('../services/categoryService');
 const { findStores } = require('../services/stores');
-const { cleanSettings, valueCard } = require('../services/pointPrograms');
+const { cleanSettings, valueCard, describePrograms } = require('../services/pointPrograms');
 
 const calculator = new RewardCalculator();
 const day = new Date('2026-06-15T18:00:00Z');
@@ -84,9 +84,12 @@ test('points are worth what they are redeemed for', () => {
   const preferred = 'Chase Sapphire Preferred';
 
   assert.equal(worth('Blue Cash Preferred Card', []), 1);
-  assert.equal(worth(preferred, []), 1.7);
+  // Best listed option: Aeroplan at 1.4
+  assert.equal(worth(preferred, []), 1.4);
   assert.equal(worth(preferred, [], { redeem: { chase: 'cash' } }), 1);
-  assert.equal(worth(preferred, [], { values: { 'chase.typical': 2 } }), 2);
+  assert.equal(worth(preferred, [], { redeem: { chase: 'custom' }, values: { 'chase.custom': 2 } }), 2);
+  // Raising one partner raises the best value with it
+  assert.equal(worth(preferred, [], { values: { 'united.typical': 1.9 } }), 1.9);
 
   // A partner's points keep their own value, times the transfer ratio
   assert.equal(worth(preferred, [], { redeem: { chase: 'united' }, values: { 'united.typical': 3 } }), 3);
@@ -95,19 +98,41 @@ test('points are worth what they are redeemed for', () => {
 
   // Freedom and Savor earn cash back unless held with a card that turns it into points
   assert.equal(worth('Chase Freedom Flex', []), 1);
-  assert.equal(worth('Chase Freedom Flex', [preferred]), 1.7);
+  assert.equal(worth('Chase Freedom Flex', [preferred]), 1.4);
   assert.equal(worth('Capital One Savor Rewards', ['Capital One Venture Rewards'], { redeem: { capitalone: 'cash' } }), 1);
+});
+
+test('no bank is worth more by default than the best option in its list', () => {
+  const settings = cleanSettings(null);
+  for (const { kind, options } of describePrograms(settings, [])) {
+    if (kind !== 'bank' || options.length < 2) continue;
+    const real = options.filter((option) => !['best', 'custom'].includes(option.id));
+    assert.equal(options[0].centsPerPoint, Math.max(...real.map((option) => option.centsPerPoint)));
+  }
+});
+
+test("a card's own points value wins over its program's", () => {
+  const gold = { id: 'gold', name: 'American Express Gold Card' };
+  const platinum = { id: 'platinum', name: 'The Platinum Card' };
+  const value = (card, cards) =>
+    valueCard(card, [gold.name, platinum.name], cleanSettings({ redeem: { amex: 'cash' }, cards })).centsPerPoint;
+
+  assert.equal(value(gold, { gold: { option: 'delta' } }), 1.1);
+  assert.equal(value(gold, { gold: { option: 'custom', cents: 1.85 } }), 1.85);
+  assert.equal(value(platinum, { gold: { option: 'delta' } }), 0.6);
+  assert.equal(value(gold, { gold: { option: 'hyatt' } }), 0.6);
+  assert.equal(value(gold, { gold: { option: 'custom', cents: -3 } }), 0.6);
 });
 
 test('unusable points settings are ignored', () => {
   assert.deepEqual(
     cleanSettings({
       redeem: { chase: 'nowhere', constructor: 'typical', amex: 'delta' },
-      values: { 'chase.typical': -1, 'amex.typical': '2', 'chase.united': 3, 'delta.typical': 1.5 },
+      values: { 'chase.custom': -1, 'amex.custom': '2', 'amex.best': 9, 'chase.united': 3, 'delta.typical': 1.5 },
     }),
-    { redeem: { amex: 'delta' }, values: { 'delta.typical': 1.5 } }
+    { redeem: { amex: 'delta' }, values: { 'delta.typical': 1.5 }, cards: {} }
   );
-  assert.deepEqual(cleanSettings(null), { redeem: {}, values: {} });
+  assert.deepEqual(cleanSettings(null), { redeem: {}, values: {}, cards: {} });
 });
 
 test('a narrower travel rate wins over the general one, even when it is lower', () => {

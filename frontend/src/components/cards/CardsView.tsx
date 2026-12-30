@@ -1,8 +1,8 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { Plus, SlidersHorizontal } from 'lucide-react';
-import CardDetailsDialog from '@/components/discover/CardDetailsDialog';
 import CardFan from '@/components/ask/CardFan';
 import Glow from '@/components/Glow';
 import LoadError from '@/components/LoadError';
@@ -14,9 +14,9 @@ import { useWallet } from '@/hooks/useWallet';
 import { cardColor, pickCards } from '@/lib/cards';
 import { allCategories, usePreferences } from '@/store/usePreferences';
 import { useUiStore } from '@/store/useUiStore';
-import type { Card } from '@/types';
 import AddCardDialog from './AddCardDialog';
 import BonusSettings from './BonusSettings';
+import CardView from './CardView';
 import CategoriesDialog from './CategoriesDialog';
 import CoverageList from './CoverageList';
 import EmptyWallet from './EmptyWallet';
@@ -29,7 +29,7 @@ export default function CardsView() {
   const openSignIn = useUiStore((s) => s.openSignIn);
   const [adding, setAdding] = useState(false);
   const [editingCategories, setEditingCategories] = useState(false);
-  const [opened, setOpened] = useState<Card | null>(null);
+  const openedId = useSearchParams().get('card');
   // Pointing at a category lights up its card, and pointing at a card lights up its categories
   const [category, setCategory] = useState<string | null>(null);
   const [cardId, setCardId] = useState<string | null>(null);
@@ -51,6 +51,11 @@ export default function CardsView() {
         ))}
       </div>
     );
+  }
+
+  const opened = cards.find((card) => card.id === openedId);
+  if (opened) {
+    return <CardView card={opened} cards={cards} picks={picks} onRemove={isSample ? undefined : remove} />;
   }
 
   if (isSample) {
@@ -82,7 +87,7 @@ export default function CardsView() {
           <p className="mt-2 text-muted">
             {cards.length} {cards.length === 1 ? 'card' : 'cards'}
             {fees > 0 ? `, $${fees.toLocaleString('en-US')} a year in fees` : ', no annual fees'}
-            {cards.length > 1 && '. Drag to put them in your order.'}
+            {cards.length > 1 && '. Click one for details, or drag to reorder.'}
           </p>
         </div>
         <Button onClick={() => setAdding(true)}>
@@ -96,7 +101,6 @@ export default function CardsView() {
         onRemove={remove}
         onReorder={reorder}
         onPoint={setCardId}
-        onOpen={setOpened}
       />
 
       <BonusSettings cards={cards} />
@@ -122,7 +126,6 @@ export default function CardsView() {
 
       {adding && <AddCardDialog onClose={() => setAdding(false)} />}
       {editingCategories && <CategoriesDialog onClose={() => setEditingCategories(false)} />}
-      {opened && <CardDetailsDialog card={opened} onClose={() => setOpened(null)} />}
     </>
   );
 }

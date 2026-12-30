@@ -6,11 +6,13 @@ import {
 } from '@dnd-kit/core';
 import { SortableContext, arrayMove, rectSortingStrategy, sortableKeyboardCoordinates, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { GripVertical, X } from 'lucide-react';
 import CardArt from '@/components/CardArt';
 import TiltCard from '@/components/TiltCard';
 import { useCardSettings } from '@/hooks/useCardSettings';
-import { bonusRewards, formatFee, formatRate, rewardInText, shortName } from '@/lib/cards';
+import { bonusRewards, cardHref, formatFee, formatRate, rewardInText, shortName } from '@/lib/cards';
 import { cn } from '@/lib/utils';
 import type { Card } from '@/types';
 
@@ -19,12 +21,12 @@ interface WalletCardProps {
   dimmed: boolean;
   onRemove: (card: Card) => void;
   onPoint: (cardId: string | null) => void;
-  onOpen: (card: Card) => void;
 }
 
-function WalletCard({ card, dimmed, onRemove, onPoint, onOpen }: WalletCardProps) {
+function WalletCard({ card, dimmed, onRemove, onPoint }: WalletCardProps) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } =
     useSortable({ id: card.id });
+  const router = useRouter();
   const name = shortName(card.name);
   const rewards = bonusRewards(card, useCardSettings()).slice(0, 3);
 
@@ -37,10 +39,14 @@ function WalletCard({ card, dimmed, onRemove, onPoint, onOpen }: WalletCardProps
       onPointerLeave={() => onPoint(null)}
     >
       <div className={cn('transition duration-300', dimmed && 'opacity-30 saturate-50', isDragging && 'scale-105')}>
-        {/* The whole card can be dragged. The handle below does the same for the keyboard. */}
+        {/* Click for details or drag to move. The name and handle below do the same for the keyboard. */}
         <div
           {...listeners}
-          className="cursor-grab touch-manipulation select-none active:cursor-grabbing"
+          onClick={() => {
+            onPoint(null);
+            router.push(cardHref(card.id));
+          }}
+          className="cursor-pointer touch-manipulation select-none active:cursor-grabbing"
         >
           <TiltCard>
             <CardArt
@@ -55,13 +61,7 @@ function WalletCard({ card, dimmed, onRemove, onPoint, onOpen }: WalletCardProps
         <div className="mt-4 flex items-start gap-1">
           <div className="min-w-0 flex-1">
             <h3 className="text-lg font-semibold">
-              <button
-                type="button"
-                onClick={() => onOpen(card)}
-                className="rounded text-left underline-offset-4 hover:underline"
-              >
-                {name}
-              </button>
+              <Link href={cardHref(card.id)} className="rounded underline-offset-4 hover:underline">{name}</Link>
             </h3>
             <p className="text-sm text-muted">{formatFee(card.annual_fee)}</p>
             <p className="mt-1 text-sm">
@@ -103,10 +103,9 @@ interface WalletGridProps {
   onRemove: (card: Card) => void;
   onReorder: (cards: Card[]) => void;
   onPoint: (cardId: string | null) => void;
-  onOpen: (card: Card) => void;
 }
 
-export default function WalletGrid({ cards, highlightedId, onRemove, onReorder, onPoint, onOpen }: WalletGridProps) {
+export default function WalletGrid({ cards, highlightedId, onRemove, onReorder, onPoint }: WalletGridProps) {
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
     // A short hold, so swiping over a card still scrolls the page
@@ -132,7 +131,6 @@ export default function WalletGrid({ cards, highlightedId, onRemove, onReorder, 
               dimmed={highlightedId !== null && highlightedId !== card.id}
               onRemove={onRemove}
               onPoint={onPoint}
-              onOpen={onOpen}
             />
           ))}
         </ul>

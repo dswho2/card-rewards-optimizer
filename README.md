@@ -530,9 +530,10 @@ cd frontend && npx tsc --noEmit && npm run lint && npm run build
 ## 💱 **What points are worth**
 
 Cards are ranked by the percent you get back: points per dollar times cents per point.
-Each program has a default value in `backend/services/pointPrograms.js`, along with its
-cash, travel and transfer options. People can change them on the Points page, and the
-choices are kept in their browser. Rates that need a bank's travel portal are shown
+Airline and hotel points have a default value in `backend/services/pointPrograms.js`. Bank
+points are worth the best option in their own list of cash, travel and transfer partners.
+People can change values on the Points page, or give one card its own value from that card in
+My cards. The choices are kept in their browser. Rates that need a bank's travel portal are shown
 separately and never decide the ranking.
 
 ## 🗂️ **Card data**

@@ -1,73 +1,20 @@
 'use client';
 
-import { useId, useState } from 'react';
+import Link from 'next/link';
 import { RotateCcw } from 'lucide-react';
-import RedeemSelect from '@/components/ask/RedeemSelect';
 import LoadError from '@/components/LoadError';
 import { Button } from '@/components/ui/button';
 import { usePoints } from '@/contexts/PointsContext';
 import { useWallet } from '@/hooks/useWallet';
-import { formatCents } from '@/lib/cards';
+import { cardHref, formatCents, shortName } from '@/lib/cards';
 import { usePointSettings } from '@/store/usePointSettings';
 import type { PointProgram } from '@/types';
-
-const MAX_CENTS = 20;
-
-interface CentsInputProps {
-  label: string;
-  settingKey: string;
-  value: number;
-  defaultValue: number;
-}
-
-function CentsInput({ label, settingKey, value, defaultValue }: CentsInputProps) {
-  const id = useId();
-  const setValue = usePointSettings((s) => s.setValue);
-  // Null shows the saved value; text is kept while typing so "1." isn't rewritten
-  const [draft, setDraft] = useState<string | null>(null);
-  const changed = value !== defaultValue;
-
-  const change = (text: string) => {
-    setDraft(text);
-    const cents = Number(text);
-    if (text.trim() && cents >= 0 && cents <= MAX_CENTS) {
-      setValue(settingKey, cents === defaultValue ? null : cents);
-    }
-  };
-
-  return (
-    <div className="flex min-h-14 items-center gap-2 border-t">
-      <label htmlFor={id} className="min-w-0 flex-1">{label}</label>
-      {changed && (
-        <button
-          type="button"
-          onClick={() => {
-            setDraft(null);
-            setValue(settingKey, null);
-          }}
-          aria-label={`Reset ${label} to ${formatCents(defaultValue)}`}
-          title={`Default is ${formatCents(defaultValue)}`}
-          className="grid size-11 place-items-center rounded-full text-muted transition hover:-rotate-45 hover:text-foreground"
-        >
-          <RotateCcw className="size-4" />
-        </button>
-      )}
-      <span className="flex h-11 w-24 items-center rounded-xl border bg-background px-3 transition-colors focus-within:border-highlight hover:border-muted">
-        <input
-          id={id}
-          inputMode="decimal"
-          className={`w-full min-w-0 bg-transparent text-right outline-none ${changed ? 'font-semibold text-highlight' : ''}`}
-          value={draft ?? String(value)}
-          onChange={(event) => change(event.target.value)}
-          onBlur={() => setDraft(null)}
-        />
-        <span aria-hidden className="ml-1 text-muted">¢</span>
-      </span>
-    </div>
-  );
-}
+import CentsInput from './CentsInput';
+import ProgramSelect from './ProgramSelect';
 
 function BankProgram({ program }: { program: PointProgram }) {
+  const redeemFor = usePointSettings((s) => s.redeemFor);
+  const setValue = usePointSettings((s) => s.setValue);
   const selected = program.options.find((option) => option.id === program.selected);
 
   return (
@@ -78,7 +25,12 @@ function BankProgram({ program }: { program: PointProgram }) {
       </div>
       {program.options.length > 1 && (
         <div className="mt-4 flex flex-col gap-2">
-          <RedeemSelect programId={program.id} label="I plan to use these for" />
+          <ProgramSelect
+            program={program}
+            label="I plan to use these for"
+            value={program.selected}
+            onChange={(option) => redeemFor(program.id, option)}
+          />
           {selected?.partner && (
             <p className="text-sm text-muted">
               {selected.ratio === 1
@@ -89,13 +41,17 @@ function BankProgram({ program }: { program: PointProgram }) {
         </div>
       )}
       <div className="mt-5">
-        {program.options.filter((option) => !option.partner).map((option) => (
+        {program.options.filter((option) => option.defaultCents !== null || option.id === 'custom').map((option) => (
           <CentsInput
             key={option.id}
             label={option.label}
-            settingKey={`${program.id}.${option.id}`}
             value={option.centsPerPoint}
-            defaultValue={option.defaultCents ?? 1}
+            defaultValue={option.defaultCents ?? undefined}
+            onChange={(cents) => {
+              setValue(`${program.id}.${option.id}`, cents);
+              if (option.id === 'custom') redeemFor(program.id, 'custom');
+            }}
+            className="border-t"
           />
         ))}
       </div>
@@ -107,7 +63,8 @@ export default function PointsView() {
   const { values, error, retry, settings } = usePoints();
   const { cards, isSample } = useWallet();
   const reset = usePointSettings((s) => s.reset);
-  const changed = Object.keys(settings.redeem).length + Object.keys(settings.values).length > 0;
+  const setValue = usePointSettings((s) => s.setValue);
+  const changed = [settings.redeem, settings.values, settings.cards].some((group) => Object.keys(group).length > 0);
 
   if (!values) {
     return error
@@ -116,6 +73,7 @@ export default function PointsView() {
   }
 
   const earned = new Set(cards.map((card) => values.cards[card.id]?.program));
+  const ownValue = cards.filter((card) => settings.cards[card.id]);
   // Programs the user earns come first
   const banks = values.programs
     .filter((program) => program.kind === 'bank')
@@ -137,6 +95,19 @@ export default function PointsView() {
           </Button>
         )}
       </div>
+      {ownValue.length > 0 && (
+        <p className="mt-4 text-muted">
+          Set on the card itself, so not affected here:{' '}
+          {ownValue.map((card, index) => (
+            <span key={card.id}>
+              {index > 0 && ', '}
+              <Link href={cardHref(card.id)} className="text-foreground underline underline-offset-4">
+                {shortName(card.name)}
+              </Link>
+            </span>
+          ))}
+        </p>
+      )}
       {error && <p role="alert" className="mt-4 text-danger">{error}</p>}
 
       <h2 className="mb-5 mt-12 text-2xl font-semibold tracking-tight">Bank points</h2>
@@ -156,9 +127,10 @@ export default function PointsView() {
               <CentsInput
                 key={program.id}
                 label={program.name}
-                settingKey={`${program.id}.typical`}
                 value={program.options[0].centsPerPoint}
-                defaultValue={program.options[0].defaultCents ?? 1}
+                defaultValue={program.options[0].defaultCents ?? undefined}
+                onChange={(cents) => setValue(`${program.id}.typical`, cents)}
+                className="border-t"
               />
             ))}
           </section>
@@ -166,7 +138,8 @@ export default function PointsView() {
       </div>
 
       <p className="mt-8 max-w-2xl text-sm text-muted">
-        Defaults are the lower of two published December 2026 valuations, from Upgraded Points and One Mile at a Time.
+        Airline and hotel defaults are the lower of two published December 2026 valuations, from Upgraded Points and
+        One Mile at a Time, or The Points Guy for ANA. A bank&apos;s best value is the highest option in its own list.
         Your changes are saved in this browser{isSample ? '.' : ', not in your account.'}
       </p>
     </>

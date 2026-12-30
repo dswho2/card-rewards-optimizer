@@ -24,7 +24,11 @@ const PointsContext = createContext<PointsContextValue | undefined>(undefined);
 export function PointsProvider({ children }: { children: React.ReactNode }) {
   const redeem = usePointSettings((s) => s.redeem);
   const customValues = usePointSettings((s) => s.values);
-  const settings = useMemo(() => ({ redeem, values: customValues }), [redeem, customValues]);
+  const cardChoices = usePointSettings((s) => s.cards);
+  const settings = useMemo(
+    () => ({ redeem, values: customValues, cards: cardChoices }),
+    [redeem, customValues, cardChoices]
+  );
 
   const { cards, loading } = useUser();
   const { mounted, userId } = useAuthState();

@@ -8,17 +8,17 @@ import type { DetectionMethod } from '@/app/api/user';
 import AnimatedNumber from '@/components/AnimatedNumber';
 import CardArt from '@/components/CardArt';
 import Glow from '@/components/Glow';
+import CardPointsControl from '@/components/points/CardPointsControl';
 import TiltCard from '@/components/TiltCard';
 import { Button } from '@/components/ui/button';
 import { useSearch } from '@/contexts/SearchContext';
 import {
-  PURCHASE_CATEGORIES, cardColor, categoryLabel, formatCents, formatFee, formatMoney, formatPercent,
+  PURCHASE_CATEGORIES, cardColor, cardHref, categoryLabel, formatCents, formatFee, formatMoney, formatPercent,
   formatDay, formatRate, rewardNotes, shortName,
 } from '@/lib/cards';
 import { cn } from '@/lib/utils';
 import { usePreferences } from '@/store/usePreferences';
 import type { CardRecommendation, RecommendationResponse } from '@/types';
-import RedeemSelect from './RedeemSelect';
 
 const DETECT_AGAIN: { value: DetectionMethod; label: string }[] = [
   { value: 'keyword', label: 'By keywords' },
@@ -159,13 +159,16 @@ export default function Result({ result }: { result: RecommendationResponse }) {
             <p>{earning(selected)}</p>
             {selected.points.program && (
               // Stay on this card even if the change makes another one better
-              <RedeemSelect
-                programId={selected.points.program}
+              <CardPointsControl
+                cardId={selected.cardId}
                 label="Using points for"
                 onChange={() => setSelectedId(selected.cardId)}
               />
             )}
             {selected.category !== 'All' && selected.reasoning && <p>{rewardNotes(selected.reasoning)}</p>}
+            <Link href={cardHref(selected.cardId)} className="underline underline-offset-4 hover:text-foreground">
+              Card details
+            </Link>
           </div>
         </div>
       </section>

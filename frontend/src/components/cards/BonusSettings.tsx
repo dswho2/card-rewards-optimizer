@@ -21,8 +21,14 @@ function activationText({ activation }: Quarter, activated: boolean): string {
   return activation.date < today() ? `Activation closed ${day}` : `Activate with your bank by ${day}`;
 }
 
+interface BonusSettingsProps {
+  cards: Card[];
+  /** For the page about one card, which already shows its picture and name. */
+  single?: boolean;
+}
+
 /** For cards whose bonus depends on the user: rotating quarters, and choose-your-own categories. */
-export default function BonusSettings({ cards }: { cards: Card[] }) {
+export default function BonusSettings({ cards, single = false }: BonusSettingsProps) {
   const settings = useCardSettings();
   const toggleActivated = usePreferences((s) => s.toggleActivated);
   const choose = usePreferences((s) => s.choose);
@@ -31,11 +37,15 @@ export default function BonusSettings({ cards }: { cards: Card[] }) {
   if (adjustable.length === 0) return null;
 
   return (
-    <section className="mt-16">
-      <h2 className="text-2xl font-semibold tracking-tight">Changing bonuses</h2>
-      <p className="mb-6 mt-2 text-muted">
-        These cards depend on what you&apos;ve activated or chosen with the bank. Keep this the same as your account.
-      </p>
+    <section className={single ? 'mt-4' : 'mt-16'}>
+      {!single && (
+        <>
+          <h2 className="text-2xl font-semibold tracking-tight">Changing bonuses</h2>
+          <p className="mb-6 mt-2 text-muted">
+            These cards depend on what you&apos;ve activated or chosen with the bank. Keep this the same as your account.
+          </p>
+        </>
+      )}
       <ul className="flex flex-col gap-3">
         {adjustable.map((card) => {
           const name = shortName(card.name);
@@ -44,8 +54,12 @@ export default function BonusSettings({ cards }: { cards: Card[] }) {
           return (
             <li key={card.id} className="rounded-3xl border bg-surface p-5">
               <div className="flex flex-wrap items-center gap-4">
-                <CardArt name={card.name} imageUrl={card.image_url} small sizes="80px" className="w-16 shrink-0" />
-                <h3 className="flex-1 text-lg font-semibold">{name}</h3>
+                {!single && (
+                  <CardArt name={card.name} imageUrl={card.image_url} small sizes="80px" className="w-16 shrink-0" />
+                )}
+                <h3 className="flex-1 text-lg font-semibold">
+                  {!single ? name : choice ? 'Your bonus category' : 'Quarterly bonuses'}
+                </h3>
                 {choice && (
                   <label className="flex items-center gap-3 text-muted max-sm:w-full">
                     {formatRate(choice.multiplier)} on

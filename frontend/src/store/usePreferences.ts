@@ -7,17 +7,15 @@ export interface QuickPick {
   id: string;
   /** Shown on the button, and looked up when it is pressed. */
   text: string;
-  /** Dollars as typed. Empty for none. */
-  amount: string;
 }
 
 export const DEFAULT_QUICK_PICKS: QuickPick[] = [
-  { id: 'dinner', text: 'Dinner', amount: '84' },
-  { id: 'groceries', text: 'Groceries', amount: '120' },
-  { id: 'flight', text: 'Flight', amount: '410' },
-  { id: 'hotel', text: 'Hotel', amount: '260' },
-  { id: 'gas', text: 'Gas', amount: '55' },
-  { id: 'streaming', text: 'Streaming', amount: '18' },
+  { id: 'dinner', text: 'Dinner' },
+  { id: 'groceries', text: 'Groceries' },
+  { id: 'flight', text: 'Flight' },
+  { id: 'hotel', text: 'Hotel' },
+  { id: 'gas', text: 'Gas' },
+  { id: 'streaming', text: 'Streaming' },
 ];
 
 /** Left out of My cards until the user adds them, because few cards pay extra for them. */

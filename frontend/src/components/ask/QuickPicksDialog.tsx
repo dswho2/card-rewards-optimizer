@@ -5,7 +5,7 @@ import { Plus, X } from 'lucide-react';
 import Modal from '@/components/ui/Modal';
 import SortableList from '@/components/ui/SortableList';
 import { Button } from '@/components/ui/button';
-import { DEFAULT_QUICK_PICKS, usePreferences, type QuickPick } from '@/store/usePreferences';
+import { DEFAULT_QUICK_PICKS, usePreferences } from '@/store/usePreferences';
 
 const MAX_PICKS = 12;
 
@@ -27,11 +27,11 @@ export default function QuickPicksDialog({ onClose }: { onClose: () => void }) {
 
   const add = (text: string) => {
     const id = crypto.randomUUID();
-    setPicks([...picks, { id, text, amount: '' }]);
+    setPicks([...picks, { id, text }]);
     if (!text) setNewId(id);
   };
-  const edit = (id: string, change: Partial<QuickPick>) =>
-    setPicks(picks.map((pick) => (pick.id === id ? { ...pick, ...change } : pick)));
+  const edit = (id: string, text: string) =>
+    setPicks(picks.map((pick) => (pick.id === id ? { id, text } : pick)));
   const close = () => {
     setPicks(picks.filter((pick) => pick.text.trim()));
     onClose();
@@ -59,22 +59,8 @@ export default function QuickPicksDialog({ onClose }: { onClose: () => void }) {
                   value={pick.text}
                   maxLength={60}
                   autoFocus={pick.id === newId}
-                  onChange={(event) => edit(pick.id, { text: event.target.value })}
+                  onChange={(event) => edit(pick.id, event.target.value)}
                 />
-                <span className="relative shrink-0">
-                  <span aria-hidden className="absolute inset-y-0 left-3 grid place-items-center text-muted">$</span>
-                  <input
-                    aria-label={`Usual amount for ${pick.text || 'this pick'}, optional`}
-                    placeholder="Any"
-                    type="number"
-                    inputMode="decimal"
-                    min="0"
-                    step="0.01"
-                    className={`${inputClass} w-24 pl-7 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none`}
-                    value={pick.amount}
-                    onChange={(event) => edit(pick.id, { amount: event.target.value })}
-                  />
-                </span>
                 <button
                   type="button"
                   aria-label={`Remove ${pick.text || 'quick pick'}`}

@@ -75,8 +75,7 @@ export default function AskForm({ centered }: { centered: boolean }) {
               aria-pressed={active}
               onClick={() => {
                 setInput(text);
-                setAmount(pick.amount);
-                ask(text, pick.amount);
+                ask(text, amount);
               }}
               className={cn(
                 'h-10 shrink-0 rounded-full border px-4 transition duration-200 hover:-translate-y-0.5',

@@ -279,6 +279,9 @@ export function rewardInText(card: Card, reward: Reward): string {
   return reward.category === 'Travel' ? rewardLabel(card, reward).toLowerCase() : categoryInText(reward.category);
 }
 
+/** Where one card is shown at full size. */
+export const cardHref = (cardId: string) => `/cards?card=${encodeURIComponent(cardId)}`;
+
 /** True if every word typed appears in the card's name or bank. */
 export function matchesSearch(card: Card, text: string): boolean {
   const haystack = `${card.name} ${card.issuer ?? ''} ${card.issuer === 'American Express' ? 'amex' : ''}`.toLowerCase();

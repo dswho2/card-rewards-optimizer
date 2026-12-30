@@ -3,6 +3,7 @@
 import { motion } from 'motion/react';
 import EmptyWallet from '@/components/cards/EmptyWallet';
 import { useSearch } from '@/contexts/SearchContext';
+import { useCardActions } from '@/hooks/useCardActions';
 import { useWallet } from '@/hooks/useWallet';
 import { cn } from '@/lib/utils';
 import { useUiStore } from '@/store/useUiStore';
@@ -13,6 +14,7 @@ import Result from './Result';
 export default function AskView() {
   const { result, error } = useSearch();
   const { cards, isSample, loading, error: walletError } = useWallet();
+  const { reorder } = useCardActions();
   const openSignIn = useUiStore((s) => s.openSignIn);
   const hasResult = Boolean(result && result.recommendations.length > 0);
   const needsCards = !loading && !walletError && !isSample && cards.length === 0;
@@ -55,7 +57,7 @@ export default function AskView() {
           <Result key={`${result.metadata.description}-${result.category}`} result={result} />
         </div>
       ) : (
-        <CardFan cards={cards} />
+        <CardFan cards={cards} onReorder={isSample ? undefined : reorder} />
       )}
     </>
   );

@@ -32,6 +32,8 @@ export interface CardPoints {
   option: string;
   label: string;
   centsPerPoint: number;
+  /** A card to hold alongside this one to get points instead of cash. */
+  pointsWith?: string;
 }
 
 export interface CardRecommendation {
@@ -96,6 +98,13 @@ export interface CardSettings {
 export interface PointSettings {
   redeem: Record<string, string>;
   values: Record<string, number>;
+  /** One card's own choice, which wins over its program's. `cents` goes with "custom". */
+  cards: Record<string, CardPointChoice>;
+}
+
+export interface CardPointChoice {
+  option: string;
+  cents?: number;
 }
 
 export interface PointOption {
@@ -104,6 +113,7 @@ export interface PointOption {
   /** Set for transfers, whose value comes from the partner program. */
   partner: string | null;
   ratio: number | null;
+  /** Null when worked out from the other options. */
   defaultCents: number | null;
   centsPerPoint: number;
 }

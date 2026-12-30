@@ -8,7 +8,7 @@ import { categoryInText, categoryLabel, formatPercent, formatRate, shortName, ty
 import { cn } from '@/lib/utils';
 
 /** At or below this, a category has no real bonus card. */
-const WEAK_PERCENT = 1.7;
+const WEAK_PERCENT = 1.5;
 
 interface CoverageListProps {
   picks: CategoryPick[];
