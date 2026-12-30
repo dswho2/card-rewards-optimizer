@@ -1,5 +1,5 @@
 import { apiRequest } from '@/lib/apiClient';
-import type { Card, RecommendationResponse } from '@/types';
+import type { Card, PointSettings, PointValues, RecommendationResponse } from '@/types';
 
 export type ApiCard = Card;
 
@@ -37,15 +37,22 @@ export async function removeUserCard(cardId: string): Promise<void> {
   });
 }
 
-/** Leave out `detectionMethod` to let the server choose, using its cache. */
+export interface RecommendationOptions {
+  /** Leave out to let the server choose, using its cache. */
+  detectionMethod?: DetectionMethod;
+  /** Set when the user corrects the category. */
+  category?: string;
+  pointSettings?: PointSettings;
+}
+
 export function getCardRecommendation(
   description: string,
   amount?: number,
-  detectionMethod?: DetectionMethod
+  options: RecommendationOptions = {}
 ): Promise<RecommendationResponse> {
   return apiRequest<RecommendationResponse>('/api/recommend-card', {
     method: 'POST',
-    body: { description, amount, date: new Date().toISOString(), detectionMethod },
+    body: { description, amount, date: new Date().toISOString(), ...options },
     fallbackMessage: 'We couldn’t get a recommendation. Please try again.',
   });
 }
@@ -71,25 +78,32 @@ export async function searchCards(params: CardSearchParams): Promise<Card[]> {
   return cards ?? [];
 }
 
-export interface PortfolioAnalysis {
-  mode: 'auto' | 'category';
-  category?: string;
-  gaps?: unknown[];
-  userCurrentCards?: unknown[];
-  marketLeaders?: unknown[];
-  analysis?: unknown;
-  recommendations?: unknown[];
-  summary?: unknown;
-  analyzedAt: string;
+export interface CardSuggestion {
+  cardId: string;
+  newRate: number;
 }
 
-export function analyzePortfolio(
-  mode: 'auto' | 'category',
-  category?: string
-): Promise<PortfolioAnalysis> {
-  return apiRequest<PortfolioAnalysis>('/api/cards/analyze-portfolio', {
+export interface PortfolioGap {
+  category: string;
+  userCurrentRate: number;
+  marketBestRate: number;
+  recommendations: CardSuggestion[];
+}
+
+/** Categories where a card the user doesn't have would earn at least 1% more. Rates are percent back. */
+export async function getPortfolioGaps(pointSettings: PointSettings): Promise<PortfolioGap[]> {
+  const { gaps } = await apiRequest<{ gaps: PortfolioGap[] }>('/api/cards/analyze-portfolio', {
     method: 'POST',
-    body: { mode, category: mode === 'category' ? category : undefined },
-    fallbackMessage: 'We couldn’t analyze your cards. Please try again.',
+    body: { mode: 'auto', pointSettings },
+    fallbackMessage: 'We couldn’t check your cards for upgrades. Please try again.',
+  });
+  return gaps;
+}
+
+export function getPointValues(pointSettings: PointSettings): Promise<PointValues> {
+  return apiRequest<PointValues>('/api/point-values', {
+    method: 'POST',
+    body: { pointSettings },
+    fallbackMessage: 'We couldn’t load what your points are worth. Please try again.',
   });
 }

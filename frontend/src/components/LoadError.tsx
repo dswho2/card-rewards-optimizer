@@ -1,3 +1,5 @@
+import { Button } from './ui/button';
+
 interface LoadErrorProps {
   message: string;
   onRetry: () => void;
@@ -5,15 +7,9 @@ interface LoadErrorProps {
 
 export default function LoadError({ message, onRetry }: LoadErrorProps) {
   return (
-    <div role="alert">
-      <p className="text-gray-600 dark:text-gray-300">{message}</p>
-      <button
-        type="button"
-        onClick={onRetry}
-        className="mt-4 rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
-      >
-        Try again
-      </button>
+    <div role="alert" className="rounded-3xl border bg-surface p-8 text-center">
+      <p className="text-muted">{message}</p>
+      <Button variant="secondary" onClick={onRetry} className="mt-5">Try again</Button>
     </div>
   );
 }

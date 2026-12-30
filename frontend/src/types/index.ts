@@ -37,27 +37,41 @@ export interface Card {
   position?: number;
 }
 
-// Backend recommendation response types
+export interface CardPoints {
+  /** Null for cards that earn cash back. */
+  program: string | null;
+  option: string;
+  label: string;
+  centsPerPoint: number;
+}
+
 export interface CardRecommendation {
   cardId: string;
   cardName: string;
   issuer: string;
   network?: string;
   annualFee: number;
-  imageUrl?: string;
+  imageUrl?: string | null;
   effectiveRate: number;
+  percentBack: number;
+  /** Dollars back, or "0.00" if no amount was given. */
   rewardValue: string;
   reasoning: string;
-  conditions: string[];
-  capStatus?: {
+  capStatus: {
     remaining: number | null;
     total: number | null;
     percentage: number;
   };
   category: string;
   multiplier: number;
-  simplicity: number;
-  totalValue: number;
+  points: CardPoints;
+  /** Set when booking through the issuer's travel site earns more. */
+  portal: {
+    name: string;
+    effectiveRate: number;
+    percentBack: number;
+    rewardValue: string;
+  } | null;
 }
 
 export interface RecommendationResponse {
@@ -66,17 +80,40 @@ export interface RecommendationResponse {
   source: string;
   reasoning?: string;
   recommendations: CardRecommendation[];
-  alternatives: CardRecommendation[];
   metadata: {
     description: string;
-    amount?: number;
+    amount: number;
     date: string;
     cardsAnalyzed: number;
-    processingTime?: number | null;
   };
-  details?: {
-    topScore?: number;
-    matchCount?: number;
-    allScores?: Record<string, string>;
-  };
+}
+
+/** `redeem` maps a program to how its points are used; `values` maps "program.option" to cents. */
+export interface PointSettings {
+  redeem: Record<string, string>;
+  values: Record<string, number>;
+}
+
+export interface PointOption {
+  id: string;
+  label: string;
+  /** Set for transfers, whose value comes from the partner program. */
+  partner: string | null;
+  ratio: number | null;
+  defaultCents: number | null;
+  centsPerPoint: number;
+}
+
+export interface PointProgram {
+  id: string;
+  name: string;
+  kind: 'bank' | 'airline' | 'hotel';
+  selected: string;
+  options: PointOption[];
+}
+
+export interface PointValues {
+  programs: PointProgram[];
+  cards: Record<string, CardPoints>;
+  sampleCardIds: string[];
 }
