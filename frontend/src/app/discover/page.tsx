@@ -4,6 +4,7 @@ import { useState, useCallback } from 'react';
 import { useAuthState } from '@/hooks/useAuthState';
 import { SmartRecommendationResults, type SmartRecommendationResults as SmartRecommendationResultsType } from '@/components/SmartRecommendationResults';
 import { analyzePortfolio, searchCards } from '@/app/api/user';
+import { getErrorMessage } from '@/lib/errors';
 
 export default function DiscoverPage() {
   // Main view state
@@ -35,6 +36,7 @@ export default function DiscoverPage() {
     }>;
   } | null>(null);
   const [searchLoading, setSearchLoading] = useState(false);
+  const [searchError, setSearchError] = useState<string | null>(null);
 
   const { isLoggedIn, mounted } = useAuthState();
 
@@ -78,11 +80,12 @@ export default function DiscoverPage() {
   // Card search handlers
   const handleCardSearch = useCallback(async () => {
     setSearchLoading(true);
+    setSearchError(null);
     try {
       const cards = await searchCards(searchFilters);
       setSearchResults({ cards });
     } catch (err) {
-      console.error('Search failed:', err);
+      setSearchError(getErrorMessage(err));
     } finally {
       setSearchLoading(false);
     }
@@ -420,7 +423,11 @@ export default function DiscoverPage() {
           </div>
 
           {/* Search Results */}
-          {searchResults && (
+          {searchError && (
+            <p role="alert" className="mt-6 text-red-700 dark:text-red-300">{searchError}</p>
+          )}
+
+          {!searchError && searchResults && (
             <div className="mt-8">
               <h3 className="text-lg font-semibold mb-4">
                 Search Results ({searchResults.cards?.length || 0} cards found)

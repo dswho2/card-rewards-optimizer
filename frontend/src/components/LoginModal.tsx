@@ -4,7 +4,7 @@
 import { useState } from 'react';
 import { loginOrSignup } from '../app/api/auth';
 import { useAuthStore } from '@/store/useAuthStore';
-import { useUser } from '@/contexts/UserContext';
+import { getErrorMessage } from '@/lib/errors';
 
 export default function LoginModal({ onClose }: { onClose: () => void }) {
   const [username, setUsername] = useState('');
@@ -13,42 +13,23 @@ export default function LoginModal({ onClose }: { onClose: () => void }) {
   const [loading, setLoading] = useState(false);
   const [isLogin, setIsLogin] = useState(true);
 
-  const setLoggedIn = useAuthStore((s) => s.setLoggedIn);
-  const setUser = useAuthStore((s) => s.setUser);
-  const { refetchCards } = useUser();
+  const signIn = useAuthStore((s) => s.signIn);
+  const sessionExpired = useAuthStore((s) => s.sessionExpired);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setLoading(true);
 
-    const response = await loginOrSignup({ username, password, isLogin });
-
-    if (response.success) {
-      if (response.token) {
-        localStorage.setItem('auth_token', response.token);
-
-        // Decode token to get userId
-        try {
-          const payload = response.token.split('.')[1];
-          const decoded = JSON.parse(atob(payload));
-          setUser(decoded.id);
-          setLoggedIn(true);
-
-          // UserContext will automatically fetch cards when auth state changes
-          // No need for setTimeout - it will happen automatically
-        } catch (error) {
-          console.error('Failed to decode token:', error);
-          setLoggedIn(true);
-          setUser(null);
-        }
-      }
+    try {
+      const token = await loginOrSignup({ username, password, isLogin });
+      if (!signIn(token)) throw new Error('We couldn’t sign you in. Please try again.');
+      // UserContext loads the cards once the session changes
       onClose();
-    } else {
-      setError(response.message || 'Something went wrong');
+    } catch (err) {
+      setError(getErrorMessage(err));
+      setLoading(false);
     }
-
-    setLoading(false);
   };
 
   return (
@@ -56,10 +37,18 @@ export default function LoginModal({ onClose }: { onClose: () => void }) {
       <div className="bg-white dark:bg-gray-800 p-6 rounded shadow-md text-center w-80">
         <h2 className="text-xl font-semibold mb-4">{isLogin ? 'Sign In' : 'Sign Up'}</h2>
 
+        {sessionExpired && (
+          <p className="mb-4 text-sm text-gray-600 dark:text-gray-300">
+            Your session has expired. Please sign in again.
+          </p>
+        )}
+
         <form onSubmit={handleSubmit} className="flex flex-col gap-3">
           <input
             type="text"
             placeholder="Username"
+            aria-label="Username"
+            autoComplete="username"
             className="p-2 border rounded dark:bg-gray-700 dark:text-white"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
@@ -67,7 +56,10 @@ export default function LoginModal({ onClose }: { onClose: () => void }) {
           />
           <input
             type="password"
-            placeholder="Password"
+            placeholder={isLogin ? 'Password' : 'Password (8 characters or more)'}
+            aria-label="Password"
+            autoComplete={isLogin ? 'current-password' : 'new-password'}
+            minLength={isLogin ? undefined : 8}
             className="p-2 border rounded dark:bg-gray-700 dark:text-white"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
@@ -83,12 +75,16 @@ export default function LoginModal({ onClose }: { onClose: () => void }) {
           </button>
         </form>
 
-        {error && <p className="mt-2 text-red-600 text-sm">{error}</p>}
+        {error && <p role="alert" className="mt-2 text-red-600 text-sm">{error}</p>}
 
         <p className="mt-4 text-sm">
           {isLogin ? "Don't have an account?" : 'Already have an account?'}{' '}
           <button
-            onClick={() => setIsLogin(!isLogin)}
+            type="button"
+            onClick={() => {
+              setIsLogin(!isLogin);
+              setError(null);
+            }}
             className="underline text-blue-600 hover:text-blue-800"
           >
             {isLogin ? 'Sign Up' : 'Sign In'}

@@ -108,7 +108,6 @@ export function RecommendationResults({ results, onNewSearch, onReanalyze, mode,
       };
 
       if (!source || typeof source !== 'string') {
-        console.warn('Invalid source provided to getCurrentMethod:', source);
         return null;
       }
 
@@ -120,12 +119,7 @@ export function RecommendationResults({ results, onNewSearch, onReanalyze, mode,
   };
 
   const handleReanalyze = (method: string) => {
-    if (onReanalyze) {
-      onReanalyze(method);
-    } else {
-      // Fallback: if no onReanalyze provided, we could show a message or handle differently
-      console.log('Reanalyze requested with method:', method);
-    }
+    onReanalyze?.(method);
     setShowDetectionDropdown(false);
   };
 

@@ -2,7 +2,7 @@
 'use client';
 import Link from 'next/link';
 import { useTheme } from 'next-themes';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useAuthState } from '@/hooks/useAuthState';
@@ -20,25 +20,19 @@ export default function Navbar() {
 
   const { isLoggedIn, mounted } = useAuthState();
   const logout = useAuthStore((s) => s.logout);
-  const authInit = useAuthStore((s) => s.initializeAuth);
-
-  useEffect(() => {
-    // Only initialize auth when mounted (handled by useAuthState)
-    if (mounted) {
-      const timer = setTimeout(() => {
-        authInit();
-      }, 100);
-      return () => clearTimeout(timer);
-    }
-  }, [mounted, authInit]);
+  const sessionExpired = useAuthStore((s) => s.sessionExpired);
+  const dismissSessionExpired = useAuthStore((s) => s.dismissSessionExpired);
 
   const handleSignOut = () => {
     logout();
+    // Results name the user's cards, so they go with the session
+    handleNewSearch();
     setMobileMenuOpen(false);
   };
 
   const handleLoginClose = () => {
     setShowLogin(false);
+    dismissSessionExpired();
   };
 
   const handleHomeClick = (e: React.MouseEvent) => {
@@ -62,7 +56,7 @@ export default function Navbar() {
 
   return (
     <>
-      {showLogin && <LoginModal onClose={handleLoginClose} />}
+      {(showLogin || sessionExpired) && <LoginModal onClose={handleLoginClose} />}
 
       {/* Mobile Menu Backdrop */}
       {mobileMenuOpen && (

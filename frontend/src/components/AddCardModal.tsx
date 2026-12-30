@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import CreditCardItem from './CreditCardItem';
 import { saveUserCard, searchCards, type ApiCard } from '@/app/api/user';
 import { useUser } from '@/contexts/UserContext';
+import { getErrorMessage } from '@/lib/errors';
 
 interface AddCardModalProps {
   onClose: () => void;
@@ -24,25 +25,36 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
   const [rewardCategory, setRewardCategory] = useState('');
 
   useEffect(() => {
-    const delayDebounce = setTimeout(() => {
+    // Set once the filters change, so a slow earlier search can't replace newer results
+    let stale = false;
+    const delayDebounce = setTimeout(async () => {
       if (!search && !annualFee && !issuer && !network && !rewardCategory) {
         setSearchResults([]);
         return;
       }
       setLoading(true);
-      searchCards({
-        search,
-        annual_fee: annualFee,
-        issuer,
-        network,
-        reward_category: rewardCategory,
-      })
-        .then(setSearchResults)
-        .catch(() => setError('Failed to fetch cards'))
-        .finally(() => setLoading(false));
+      setError(null);
+      try {
+        const results = await searchCards({
+          search,
+          annual_fee: annualFee,
+          issuer,
+          network,
+          reward_category: rewardCategory,
+        });
+        if (!stale) setSearchResults(results);
+      } catch (error) {
+        if (!stale) setError(getErrorMessage(error));
+      } finally {
+        if (!stale) setLoading(false);
+      }
     }, 300);
 
-    return () => clearTimeout(delayDebounce);
+    return () => {
+      stale = true;
+      clearTimeout(delayDebounce);
+      setLoading(false);
+    };
   }, [search, annualFee, issuer, network, rewardCategory]);
 
   const handleAddCard = async () => {
@@ -55,18 +67,11 @@ export default function AddCardModal({ onClose }: AddCardModalProps) {
     setError(null);
     
     try {
-      const data = await saveUserCard(selectedCard.id);
-      if (data.success) {
-        // Add card to context immediately for optimistic UI
-        addCard(selectedCard);
-        onClose();
-      } else {
-        throw new Error(data.message || 'Failed to add card');
-      }
+      await saveUserCard(selectedCard.id);
+      addCard(selectedCard);
+      onClose();
     } catch (error) {
-      console.error('Failed to add card:', error);
-      const errorMessage = error instanceof Error ? error.message : 'Failed to add card';
-      setError(errorMessage);
+      setError(getErrorMessage(error));
       
       // Refresh cards to ensure consistency with server state
       await refetchCards();

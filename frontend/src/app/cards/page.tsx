@@ -4,11 +4,13 @@ import React, { useState, useCallback } from 'react';
 import { useAuthState } from '@/hooks/useAuthState';
 import { useUser } from '@/contexts/UserContext';
 
-import type { Card, RecommendationResponse } from '@/types';
+import type { Card } from '@/types';
 import CreditCardItem from '@/components/CreditCardItem';
 import AddCardModal from '@/components/AddCardModal';
 import ConfirmationModal from '@/components/ConfirmationModal';
 import { removeUserCard, updateCardPositions } from '@/app/api/user';
+import { getErrorMessage } from '@/lib/errors';
+import LoadError from '@/components/LoadError';
 import {
   DndContext,
   closestCenter,
@@ -60,10 +62,10 @@ export default function CardsPage() {
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [cardToDelete, setCardToDelete] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
-
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const { isLoggedIn, mounted } = useAuthState();
-  const { cards, loading, refetchCards, removeCard: removeCardFromContext, reorderCards } = useUser();
+  const { cards, loading, error, refetchCards, removeCard: removeCardFromContext, reorderCards } = useUser();
 
   // ✅ CORRECT: Move useCallback to top level with other hooks
   const handleDeleteClick = useCallback((cardId: string) => {
@@ -75,6 +77,7 @@ export default function CardsPage() {
     if (!cardToDelete) return;
     
     setIsDeleting(true);
+    setActionError(null);
     try {
       // Optimistically remove from context
       removeCardFromContext(cardToDelete);
@@ -85,15 +88,9 @@ export default function CardsPage() {
       // Success - close modal
       setShowConfirmModal(false);
       setCardToDelete(null);
-      console.log('Card successfully deleted');
-      
     } catch (error) {
-      console.error('Failed to delete card:', error);
-      
-      // Show error message to user
-      const errorMessage = error instanceof Error ? error.message : 'Failed to delete card';
-      alert(`Error: ${errorMessage}`);
-      
+      setActionError(getErrorMessage(error));
+
       // Revert the optimistic update by refetching all cards
       // This ensures we have the correct state from the server
       await refetchCards();
@@ -136,6 +133,7 @@ export default function CardsPage() {
     }));
 
     reorderCards(cardsWithNewPositions);
+    setActionError(null);
 
     try {
       // Persist to backend
@@ -145,12 +143,10 @@ export default function CardsPage() {
       }));
 
       await updateCardPositions(cardOrders);
-      console.log('Card order successfully saved to backend');
     } catch (error) {
-      console.error('Failed to save card order:', error);
+      setActionError(getErrorMessage(error));
       // Revert on error by refetching from server
       await refetchCards();
-      alert('Failed to save card order. Reverting to previous order.');
     }
   }, [cards, reorderCards, refetchCards]);
 
@@ -179,6 +175,15 @@ export default function CardsPage() {
       <main className="p-6 max-w-2xl mx-auto">
         <h2 className="text-2xl font-semibold mb-4">Your Cards</h2>
         <p className="text-gray-600 dark:text-gray-300">Loading your cards...</p>
+      </main>
+    );
+  }
+
+  if (error && cards.length === 0) {
+    return (
+      <main className="p-6 max-w-2xl mx-auto">
+        <h2 className="text-2xl font-semibold mb-4">Your Cards</h2>
+        <LoadError message={error} onRetry={refetchCards} />
       </main>
     );
   }
@@ -213,6 +218,12 @@ export default function CardsPage() {
           </button>
         </div>
       </div>
+
+      {actionError && (
+        <p role="alert" className="mb-6 rounded-lg border border-red-300 bg-red-50 p-4 text-red-800 dark:border-red-800 dark:bg-red-950 dark:text-red-200">
+          {actionError}
+        </p>
+      )}
 
       {/* Cards Section */}
       <DndContext collisionDetection={closestCenter} onDragEnd={handleDragEnd}>

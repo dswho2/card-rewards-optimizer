@@ -1,17 +1,15 @@
 // src/app/page.tsx
 'use client';
 
-import { useEffect } from 'react';
-import { getCardRecommendation } from '@/app/api/user';
+import { getCardRecommendation, type DetectionMethod } from '@/app/api/user';
 import { RecommendationResults } from '@/components/RecommendationResults';
 import { useAuthState } from '@/hooks/useAuthState';
 import { useUser } from '@/contexts/UserContext';
 import { useSearch } from '@/contexts/SearchContext';
-import type { RecommendationResponse } from '@/types';
 
 export default function Home() {
-  const { isLoggedIn, userId, mounted } = useAuthState();
-  const { cards: userCards, loading: loadingCards } = useUser();
+  const { isLoggedIn, mounted } = useAuthState();
+  const { cards: userCards, loading: loadingCards, error: cardsError } = useUser();
   const {
     input,
     setInput,
@@ -31,7 +29,6 @@ export default function Home() {
   } = useSearch();
 
 
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -41,7 +38,7 @@ export default function Home() {
     if (!input.trim()) return;
 
     // For purchase recommendations, check if user has cards
-    if (isLoggedIn && userCards.length === 0) {
+    if (isLoggedIn && !loadingCards && !cardsError && userCards.length === 0) {
       setError('You need to add some credit cards first to get personalized purchase recommendations. Visit the "My Cards" page to add your cards.');
       return;
     }
@@ -51,10 +48,7 @@ export default function Home() {
     try {
       const results = await getCardRecommendation(
         input.trim(),
-        amount ? parseFloat(amount) : undefined,
-        new Date().toISOString(),
-        userId ? userId : undefined
-        // No detectionMethod specified = use cache and auto-detect method
+        amount ? parseFloat(amount) : undefined
       );
       setRecommendations(results);
     } catch (err) {
@@ -77,7 +71,7 @@ export default function Home() {
 
     try {
       // Map the method names to backend expected values
-      const methodMap: { [key: string]: string } = {
+      const methodMap: Record<string, DetectionMethod> = {
         'keyword': 'keyword',
         'semantic': 'semantic',
         'llm': 'openai'
@@ -88,9 +82,7 @@ export default function Home() {
       const results = await getCardRecommendation(
         recommendations.metadata.description,
         recommendations.metadata.amount || undefined,
-        new Date().toISOString(),
-        currentMode === 'purchase' && userId ? userId : undefined,
-        methodMap[method] || method // Specifying method = auto bypass cache
+        methodMap[method]
       );
       setRecommendations(results);
     } catch (err) {
