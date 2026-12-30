@@ -1,5 +1,6 @@
 const db = require('../lib/db');
 const { bestRate, bestReward } = require('./rewardRules');
+const { cleanSettings, valueCard } = require('./pointPrograms');
 
 const GAP_CATEGORIES = ['Dining', 'Grocery', 'Gas', 'Travel', 'Entertainment', 'Online'];
 
@@ -14,7 +15,7 @@ class PortfolioAnalyzer {
     this.MAX_PER_GAP = 3; // Per category in the gap analysis
   }
 
-  async analyzePortfolio(userId, mode, category = null) {
+  async analyzePortfolio(userId, mode, category = null, pointSettings = {}) {
     if (mode === 'category' && !category) {
       throw new Error('Category is required for category mode');
     }
@@ -22,6 +23,13 @@ class PortfolioAnalyzer {
     const [allCards, ownedIds] = await Promise.all([this.getAllCards(), this.getOwnedCardIds(userId)]);
     const owned = allCards.filter((card) => ownedIds.has(card.id));
     const available = allCards.filter((card) => !ownedIds.has(card.id));
+
+    // Rates below are percent back: points earned times what those points are worth
+    const settings = cleanSettings(pointSettings);
+    const heldNames = owned.map((card) => card.name);
+    for (const card of allCards) {
+      card.centsPerPoint = valueCard(card, [...heldNames, card.name], settings).centsPerPoint;
+    }
 
     return mode === 'auto'
       ? this.findPortfolioGaps(owned, available)
@@ -70,7 +78,7 @@ class PortfolioAnalyzer {
         issuer: card.issuer,
         rate,
         annualFee: card.annual_fee,
-        reward: bestReward(card.rewards, category),
+        reward: bestReward(card.rewards.filter((r) => !r.portal_only), category),
         imageUrl: card.image_url,
       })),
       marketLeaders: this.betterCards(available, category, userBestRate, this.MAX_RECOMMENDATIONS).map(
@@ -84,15 +92,21 @@ class PortfolioAnalyzer {
     };
   }
 
+  /** Travel portal rates are left out: they don't apply to ordinary purchases. */
+  percentBack(card, category) {
+    const direct = card.rewards.filter((reward) => !reward.portal_only);
+    return Math.round(bestRate(direct, category) * card.centsPerPoint * 100) / 100;
+  }
+
   /** Highest rate any of these cards pays for a category (1x if there are none). */
   topRate(cards, category) {
-    return Math.max(1, ...cards.map((card) => bestRate(card.rewards, category)));
+    return Math.max(1, ...cards.map((card) => this.percentBack(card, category)));
   }
 
   /** Cards paying more than minRate, best first. */
   betterCards(cards, category, minRate, limit = Infinity) {
     return cards
-      .map((card) => ({ card, rate: bestRate(card.rewards, category) }))
+      .map((card) => ({ card, rate: this.percentBack(card, category) }))
       .filter(({ rate }) => rate > minRate)
       .sort(byRateThenFee)
       .slice(0, limit);

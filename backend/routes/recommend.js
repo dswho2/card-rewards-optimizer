@@ -4,11 +4,18 @@ const CategoryService = require('../services/categoryService');
 const RewardCalculator = require('../services/rewardCalculator');
 const verifyToken = require('../middleware/verifyToken');
 const asyncHandler = require('../lib/asyncHandler');
+const { cleanSettings, valueCard, portalName } = require('../services/pointPrograms');
+const SAMPLE_WALLET = require('../services/sampleWallet');
 const pool = require('../lib/db');
 
 const router = express.Router();
 const categoryService = new CategoryService();
 const rewardCalculator = new RewardCalculator();
+
+const PURCHASE_CATEGORIES = [
+  'Dining', 'Grocery', 'Travel', 'Gas', 'Online', 'Entertainment',
+  'Transit', 'Utilities', 'Healthcare', 'Insurance', 'Other',
+];
 
 const CARD_FIELDS = `c.*, COALESCE(json_agg(row_to_json(cr)) FILTER (WHERE cr.id IS NOT NULL), '[]') AS rewards`;
 
@@ -18,6 +25,9 @@ router.post('/', verifyToken.optional, [
   body('description').isString().trim().isLength({ min: 1, max: 500 }),
   body('amount').optional({ values: 'null' }).isFloat({ min: 0 }).toFloat(),
   body('date').optional({ values: 'null' }).isISO8601(),
+  // Set when the user corrects the detected category
+  body('pointSettings').optional({ values: 'null' }).isObject(),
+  body('category').optional({ values: 'null' }).isIn(PURCHASE_CATEGORIES),
   body('detectionMethod').optional({ values: 'null' }).isIn(['keyword', 'semantic', 'openai']),
 ], asyncHandler(async (req, res) => {
   const startedAt = Date.now();
@@ -27,24 +37,31 @@ router.post('/', verifyToken.optional, [
     return res.status(400).json({ error: 'Invalid input', details: errors.array() });
   }
 
-  const { description, detectionMethod } = req.body;
+  const { description, detectionMethod, category } = req.body;
   const amount = req.body.amount ?? 0;
   const date = req.body.date ? new Date(req.body.date) : new Date();
   const userId = req.user?.id ?? null;
 
   const [detected, cards] = await Promise.all([
-    categoryService.categorize(description, detectionMethod),
-    userId ? getUserCards(userId) : getDemoCards(),
+    category
+      ? { category, confidence: 1, source: 'user', reasoning: 'Chosen by you' }
+      : categoryService.categorize(description, detectionMethod),
+    userId ? getUserCards(userId) : getSampleCards(),
   ]);
 
+  const pointSettings = cleanSettings(req.body.pointSettings);
+  const heldNames = cards.map((card) => card.name);
   const analyzed = await Promise.all(
-    cards.map((card) => analyzeCard(card, detected.category, amount, date, userId))
+    cards.map((card) =>
+      analyzeCard(card, detected.category, amount, date, userId, valueCard(card, heldNames, pointSettings))
+    )
   );
 
-  // Most valuable first, then the easiest to use
+  // Most valuable first, then the easiest to use. Portal rates don't count here, because
+  // they only apply to bookings made on the issuer's travel site.
   const recommendations = analyzed
     .sort((a, b) =>
-      b.totalValue - a.totalValue || b.effectiveRate - a.effectiveRate || b.simplicity - a.simplicity
+      b.totalValue - a.totalValue || b.percentBack - a.percentBack || b.simplicity - a.simplicity
     )
     .slice(0, 10);
 
@@ -66,8 +83,11 @@ router.post('/', verifyToken.optional, [
   });
 }));
 
-async function analyzeCard(card, category, amount, date, userId) {
-  const reward = await rewardCalculator.calculateReward(card, category, amount, date, userId);
+async function analyzeCard(card, category, amount, date, userId, points) {
+  const reward = await rewardCalculator.calculateReward(
+    card, category, amount, date, userId, points.centsPerPoint
+  );
+  const { portal } = reward;
 
   return {
     cardId: card.id,
@@ -77,14 +97,21 @@ async function analyzeCard(card, category, amount, date, userId) {
     annualFee: card.annual_fee,
     imageUrl: card.image_url,
     effectiveRate: reward.effectiveRate,
+    percentBack: reward.percentBack,
     rewardValue: reward.rewardValue,
     reasoning: reward.notes,
-    conditions: reward.portalOnly ? ['Portal booking required'] : [],
     capStatus: reward.capStatus,
     category: reward.category,
     multiplier: reward.multiplier,
     simplicity: rewardCalculator.calculateSimplicity(reward),
-    totalValue: amount > 0 ? parseFloat(reward.rewardValue) : reward.effectiveRate,
+    totalValue: amount > 0 ? parseFloat(reward.rewardValue) : reward.percentBack,
+    points,
+    portal: portal && {
+      name: portalName(card.issuer),
+      effectiveRate: portal.effectiveRate,
+      percentBack: portal.percentBack,
+      rewardValue: portal.rewardValue,
+    },
   };
 }
 
@@ -101,16 +128,15 @@ async function getUserCards(userId) {
   return result.rows;
 }
 
-/** A sample of popular cards for signed-out visitors. */
-async function getDemoCards() {
+async function getSampleCards() {
   const result = await pool.query(
     `SELECT ${CARD_FIELDS}
      FROM cards c
      LEFT JOIN card_rewards cr ON c.id = cr.card_id
-     WHERE c.issuer IN ('Chase', 'American Express', 'Bank of America', 'Capital One')
+     WHERE c.name = ANY($1)
      GROUP BY c.id
-     ORDER BY c.annual_fee, c.name
-     LIMIT 15`
+     ORDER BY c.name`,
+    [SAMPLE_WALLET]
   );
   return result.rows;
 }

@@ -114,3 +114,25 @@ test('portfolio analysis finds gaps and skips owned cards', async () => {
   assert.equal(dining.userCurrentCards[0].cardName, 'Chase Sapphire Preferred');
   assert.equal((await analyze({ mode: 'category' })).status, 400);
 });
+
+test('a corrected category and points settings change the recommendation', async () => {
+  const ask = async (body) =>
+    (await request(app).post('/api/recommend-card').send({ description: 'dinner', amount: 100, ...body })).body;
+
+  const dinner = await ask({});
+  assert.equal(dinner.recommendations[0].cardName, 'American Express Gold Card');
+  assert.equal(dinner.recommendations[0].rewardValue, '6.80');
+
+  const asCash = await ask({ pointSettings: { redeem: { amex: 'cash' } } });
+  assert.notEqual(asCash.recommendations[0].cardName, 'American Express Gold Card');
+
+  assert.equal((await ask({ category: 'Gas' })).category, 'Gas');
+  assert.equal((await request(app).post('/api/recommend-card').send({ description: 'x', category: 'Nope' })).status, 400);
+});
+
+test('point values cover every card and the sample wallet', async () => {
+  const { body } = await request(app).post('/api/point-values').send({});
+  assert.equal(Object.keys(body.cards).length, cards.length);
+  assert.equal(body.sampleCardIds.length, 5);
+  assert.ok(body.programs.find((p) => p.id === 'chase').options.every((o) => o.centsPerPoint > 0));
+});

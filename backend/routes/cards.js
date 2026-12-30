@@ -64,7 +64,7 @@ router.post('/analyze-portfolio', verifyToken, asyncHandler(async (req, res) => 
     return res.status(400).json({ error: 'Category is required when mode is "category"' });
   }
 
-  const result = await analyzer.analyzePortfolio(req.user.id, mode, category);
+  const result = await analyzer.analyzePortfolio(req.user.id, mode, category, req.body.pointSettings);
   res.json({ success: true, mode, ...result, analyzedAt: new Date().toISOString() });
 }));
 

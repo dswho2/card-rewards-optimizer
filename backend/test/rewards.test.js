@@ -4,6 +4,7 @@ require('./support/localDb');
 const RewardCalculator = require('../services/rewardCalculator');
 const { isActive, bestRate } = require('../services/rewardRules');
 const CategoryService = require('../services/categoryService');
+const { cleanSettings, valueCard } = require('../services/pointPrograms');
 
 const calculator = new RewardCalculator();
 const day = new Date('2026-06-15T18:00:00Z');
@@ -62,4 +63,48 @@ test('a cached category keeps the method that found it', async () => {
   const second = await service.categorize('Netflix subscription');
   assert.equal(second.cached, true);
   assert.equal(second.source, first.source);
+});
+
+test('travel portal rates are reported beside the direct rate, not instead of it', async () => {
+  const result = await calculator.calculateReward(
+    card({ category: 'Travel', multiplier: 8, portal_only: true }, { category: 'Travel', multiplier: 4 }),
+    'Travel', 100, day, null, 1.5
+  );
+  assert.equal(result.effectiveRate, 4);
+  assert.equal(result.percentBack, 6);
+  assert.equal(result.rewardValue, '6.00');
+  assert.equal(result.portal.rewardValue, '12.00');
+});
+
+test('points are worth what they are redeemed for', () => {
+  const worth = (name, held, settings = {}) =>
+    valueCard({ name }, [name, ...held], cleanSettings(settings)).centsPerPoint;
+  const reserve = 'Chase Sapphire Reserve';
+  const preferred = 'Chase Sapphire Preferred';
+
+  assert.equal(worth('Blue Cash Preferred Card', []), 1);
+  assert.equal(worth(preferred, []), 1.7);
+  assert.equal(worth(preferred, [], { redeem: { chase: 'cash' } }), 1);
+  assert.equal(worth(preferred, [], { values: { 'chase.typical': 2 } }), 2);
+
+  // A partner's points keep their own value, times the transfer ratio
+  assert.equal(worth(preferred, [], { redeem: { chase: 'united' }, values: { 'united.typical': 3 } }), 3);
+  assert.equal(worth(preferred, [], { redeem: { chase: 'hyatt' } }), 1.05);
+  assert.equal(worth(reserve, [], { redeem: { chase: 'hyatt' } }), 1.4);
+
+  // Freedom and Savor earn cash back unless held with a card that turns it into points
+  assert.equal(worth('Chase Freedom Flex', []), 1);
+  assert.equal(worth('Chase Freedom Flex', [preferred]), 1.7);
+  assert.equal(worth('Capital One Savor Rewards', ['Capital One Venture Rewards'], { redeem: { capitalone: 'cash' } }), 1);
+});
+
+test('unusable points settings are ignored', () => {
+  assert.deepEqual(
+    cleanSettings({
+      redeem: { chase: 'nowhere', constructor: 'typical', amex: 'delta' },
+      values: { 'chase.typical': -1, 'amex.typical': '2', 'chase.united': 3, 'delta.typical': 1.5 },
+    }),
+    { redeem: { amex: 'delta' }, values: { 'delta.typical': 1.5 } }
+  );
+  assert.deepEqual(cleanSettings(null), { redeem: {}, values: {} });
 });

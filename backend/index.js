@@ -31,6 +31,7 @@ app.use('/api/user-cards', require('./routes/user'));
 app.use('/api/signup', require('./routes/signup'));
 app.use('/api/login', require('./routes/login'));
 app.use('/api/cards', require('./routes/cards'));
+app.use('/api/point-values', require('./routes/pointValues'));
 
 app.get('/', (req, res) => {
   res.json({ ok: true });

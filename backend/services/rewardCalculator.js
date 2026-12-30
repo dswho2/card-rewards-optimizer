@@ -6,9 +6,10 @@ const UNDEFINED_TABLE = '42P01';
 
 class RewardCalculator {
   /**
-   * Calculate the best reward a card earns for a purchase.
+   * The best reward a card earns for a purchase made directly with the merchant, plus
+   * `portal` if booking through the issuer's travel site would earn more.
    */
-  async calculateReward(card, category, amount = 0, date = new Date(), userId = null) {
+  async calculateReward(card, category, amount = 0, date = new Date(), userId = null, centsPerPoint = 1) {
     const rewards = typeof card.rewards === 'string' ? JSON.parse(card.rewards) : card.rewards;
     const fallbackRate = baseRate(rewards, date);
 
@@ -22,20 +23,33 @@ class RewardCalculator {
       })
     );
 
-    const best = options.reduce((top, option) => (!top || option.rate > top.rate ? option : top), null);
+    const best = (candidates) =>
+      candidates.reduce((top, option) => (!top || option.rate > top.rate ? option : top), null);
+    const describe = ({ reward, spent, rate }) => ({
+      category: reward.category,
+      multiplier: Number(reward.multiplier),
+      ...this.worth(rate, amount, centsPerPoint),
+      capStatus: this.capStatus(reward, spent, userId),
+      notes: reward.notes || '',
+    });
 
-    if (!best) {
-      return this.getBaseReward(amount, fallbackRate);
-    }
+    const direct = best(options.filter(({ reward }) => !reward.portal_only));
+    const portal = best(options.filter(({ reward }) => reward.portal_only));
 
+    const result = direct ? describe(direct) : this.getBaseReward(amount, fallbackRate, centsPerPoint);
     return {
-      category: best.reward.category,
-      multiplier: Number(best.reward.multiplier),
-      effectiveRate: best.rate,
-      rewardValue: amount > 0 ? ((amount * best.rate) / 100).toFixed(2) : '0.00',
-      portalOnly: best.reward.portal_only || false,
-      capStatus: this.capStatus(best.reward, best.spent, userId),
-      notes: best.reward.notes || '',
+      ...result,
+      portal: portal && portal.rate > result.effectiveRate ? describe(portal) : null,
+    };
+  }
+
+  /** What a rate is worth: as a percentage of the purchase, and in dollars. */
+  worth(rate, amount, centsPerPoint) {
+    const percentBack = Math.round(rate * centsPerPoint * 100) / 100;
+    return {
+      effectiveRate: rate,
+      percentBack,
+      rewardValue: amount > 0 ? ((amount * rate * centsPerPoint) / 100).toFixed(2) : '0.00',
     };
   }
 
@@ -108,13 +122,11 @@ class RewardCalculator {
     return { startDate: new Date(year, 0, 1), endDate: new Date(year, 11, 31) };
   }
 
-  getBaseReward(amount, rate = 1) {
+  getBaseReward(amount, rate = 1, centsPerPoint = 1) {
     return {
       category: 'All',
       multiplier: rate,
-      effectiveRate: rate,
-      rewardValue: amount > 0 ? ((amount * rate) / 100).toFixed(2) : '0.00',
-      portalOnly: false,
+      ...this.worth(rate, amount, centsPerPoint),
       capStatus: NO_CAP,
       notes: 'Base reward rate',
     };
@@ -125,7 +137,6 @@ class RewardCalculator {
    */
   calculateSimplicity(rewardInfo) {
     let score = 100;
-    if (rewardInfo.portalOnly) score -= 30;
     if (rewardInfo.capStatus.total) score -= 20;
     if (rewardInfo.notes.toLowerCase().includes('activation')) score -= 25;
     return Math.max(0, score);

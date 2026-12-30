@@ -3,6 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const { PGlite } = require('@electric-sql/pglite');
+const { generateBlobUrl } = require('../../scripts/blobUrlGenerator');
 
 process.env.JWT_SECRET ||= 'local-development-only';
 
@@ -29,7 +30,7 @@ async function setup() {
     const { rows } = await query(
       `INSERT INTO cards (name, issuer, network, annual_fee, image_url)
        VALUES ($1, $2, $3, $4, $5) RETURNING id`,
-      [card.name, card.issuer, card.network, card.annual_fee, card.image_url]
+      [card.name, card.issuer, card.network, card.annual_fee, generateBlobUrl(card.name, card.issuer)]
     );
     for (const r of card.rewards) {
       await query(
