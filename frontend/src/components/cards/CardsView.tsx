@@ -114,7 +114,7 @@ export default function CardsView() {
           </Button>
         </div>
         {picks.length > 0 ? (
-          <RewardMap cards={cards} picks={picks} />
+          <RewardMap cards={cards} picks={picks} onReorder={reorder} />
         ) : (
           <p className="rounded-3xl border border-dashed p-8 text-center text-muted">Every category is hidden.</p>
         )}

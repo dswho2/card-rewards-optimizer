@@ -1,6 +1,7 @@
 'use client';
 
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { ArrowDownWideNarrow } from 'lucide-react';
 import CardArt from '@/components/CardArt';
@@ -11,30 +12,33 @@ import { cardHref, categoryInText, categoryLabel, formatPercent, shortName, type
 import { cn } from '@/lib/utils';
 import { usePreferences } from '@/store/usePreferences';
 import type { Card } from '@/types';
-import Lights from './Lights';
-import Skyline, { skylineRowAt } from './Skyline';
-import { buildRows, floorFor, layoutFor, type MapRow, type Pointed } from './layout';
+import type { Handles } from './handles';
+import Lights, { lightsRowAt } from './Lights';
+import { buildRows, layoutFor, scaleTop, type Column, type MapRow, type Pointed } from './layout';
+import { useColumnDrag } from './useColumnDrag';
+
+// Loaded only when chosen, since it brings a 3D engine with it
+const Skyline = dynamic(() => import('./Skyline'), { ssr: false });
 
 const VIEWS = [
   { id: 'lights', label: 'Lights' },
   { id: 'skyline', label: '3D' },
 ] as const;
 
-/** Lights stop growing at this percent unless a card pays more. */
-const FULL_SIZE = 5;
-
 interface RewardMapProps {
   cards: Card[];
   picks: CategoryPick[];
+  onReorder: (cards: Card[]) => void;
 }
 
 /** Every card against every category, flat or in 3D. */
-export default function RewardMap({ cards, picks }: RewardMapProps) {
+export default function RewardMap({ cards, picks, onReorder }: RewardMapProps) {
   const settings = useCardSettings();
   const { centsPerPoint } = usePoints();
   const view = usePreferences((s) => s.rewardView);
   const setView = usePreferences((s) => s.setRewardView);
   const frameRef = useRef<HTMLDivElement>(null);
+  const skylineRowAt = useRef<((x: number, y: number) => number) | null>(null);
   const [available, setAvailable] = useState(0);
   const [hovered, setHovered] = useState<Pointed>(null);
   /** Clicked category. Stays chosen, with cards sorted by it, until clicked again. */
@@ -55,21 +59,32 @@ export default function RewardMap({ cards, picks }: RewardMapProps) {
     [cards, picks, settings, centsPerPoint]
   );
   const sortRow = rows.find((row) => row.category === sortedBy);
-  const ordered = useMemo(
-    () => (sortRow
-      ? [...cards].sort((a, b) => (sortRow.percents.get(b.id) ?? 0) - (sortRow.percents.get(a.id) ?? 0))
-      : cards),
-    [cards, sortRow]
-  );
-  const max = Math.max(FULL_SIZE, ...rows.flatMap((row) => [...row.percents.values()]));
+  const order = useMemo(() => {
+    const ids = cards.map((card) => card.id);
+    return sortRow ? ids.sort((a, b) => (sortRow.percents.get(b) ?? 0) - (sortRow.percents.get(a) ?? 0)) : ids;
+  }, [cards, sortRow]);
 
   const layout = layoutFor(available, cards.length, rows.length);
-  const floor = floorFor(layout, rows.length);
+  const { drag, onPointerDown, onKeyDown, wasDrag } = useColumnDrag({
+    order,
+    step: layout.columnWidth,
+    scroller: frameRef,
+    onReorder: (ids) => {
+      setSortedBy(null);
+      onReorder(ids.flatMap((id) => cards.find((card) => card.id === id) ?? []));
+    },
+  });
+  // Always in the same order, so moving a column never remounts it
+  const columns: Column[] = cards.map((card) => ({
+    card,
+    at: drag?.id === card.id ? drag.at : (drag?.order ?? order).indexOf(card.id),
+    dragged: drag?.id === card.id,
+  })).sort((a, b) => a.card.id.localeCompare(b.card.id));
+
   const flat = view === 'lights';
-  const pointed: Pointed = hovered ?? (sortRow ? { category: sortRow.category } : null);
+  const pointed: Pointed = drag ? { cardId: drag.id } : hovered ?? (sortRow ? { category: sortRow.category } : null);
   const activeRow = rows.find((row) => pointed && 'category' in pointed && row.category === pointed.category);
   const activeCard = pointed && 'cardId' in pointed ? pointed.cardId : null;
-  const map = { cards: ordered, rows, layout, max };
 
   const point = (category: string | undefined, tapped: boolean) => {
     const again = tapped && hovered && 'category' in hovered && hovered.category === category;
@@ -77,24 +92,94 @@ export default function RewardMap({ cards, picks }: RewardMapProps) {
   };
 
   const pointAt = (event: React.PointerEvent | React.MouseEvent, tapped = false) => {
+    if (drag) return;
     const target = (event.target as Element).closest<HTMLElement>('[data-card], [data-category]');
     if (target?.dataset.card) return setHovered({ cardId: target.dataset.card });
     if (target?.dataset.category) return point(target.dataset.category, tapped);
     const box = event.currentTarget.getBoundingClientRect();
     const x = event.clientX - box.left;
     const y = event.clientY - box.top;
-    const chosen = activeRow ? rows.indexOf(activeRow) : -1;
-    const row = flat ? Math.floor((y - layout.top) / layout.rowHeight) : skylineRowAt(x, y, chosen, map);
+    const row = flat ? lightsRowAt(y, { rows, layout }) : skylineRowAt.current?.(x, y) ?? -1;
     point(rows[row]?.category, tapped);
   };
 
+  const handles: Handles = {
+    cardHandle: (card, place) => {
+      const faded = activeCard ? activeCard !== card.id : activeRow && !activeRow.winners.includes(card.id);
+      const dragged = drag?.id === card.id;
+      return (
+        <Link
+          href={cardHref(card.id)}
+          data-card={card.id}
+          draggable={false}
+          aria-label={`${shortName(card.name)} details. Left and right arrow keys move it.`}
+          onPointerDown={(event) => onPointerDown(event, card.id)}
+          onKeyDown={(event) => onKeyDown(event, card.id)}
+          onClick={(event) => wasDrag() && event.preventDefault()}
+          onContextMenu={(event) => drag && event.preventDefault()}
+          onFocus={(event) => event.currentTarget.matches(':focus-visible') && setHovered({ cardId: card.id })}
+          onBlur={() => setHovered(null)}
+          className={cn(
+            'absolute block touch-manipulation select-none rounded-md transition-transform duration-200 [-webkit-touch-callout:none]',
+            dragged ? 'scale-115 cursor-grabbing' : activeCard === card.id && 'scale-108'
+          )}
+          style={place}
+        >
+          {/* Toned down rather than see-through, so nothing behind it shows */}
+          <CardArt
+            name={card.name}
+            issuer={card.issuer}
+            imageUrl={card.image_url}
+            sizes="120px"
+            className={cn(
+              'shadow-lg transition duration-200',
+              dragged && 'shadow-2xl',
+              faded && 'brightness-150 contrast-[0.35] saturate-50 dark:brightness-[0.45] dark:contrast-100'
+            )}
+          />
+        </Link>
+      );
+    },
+    categoryButton: (row, place) => {
+      const active = row === activeRow;
+      return (
+        <button
+          key={row.category}
+          type="button"
+          data-category={row.category}
+          aria-pressed={sortedBy === row.category}
+          aria-label={`${categoryLabel(row.category)}: ${summary(row, cards)} Sort cards by this category`}
+          onClick={() => setSortedBy(sortedBy === row.category ? null : row.category)}
+          onFocus={(event) => event.currentTarget.matches(':focus-visible') && setHovered({ category: row.category })}
+          onBlur={() => setHovered(null)}
+          className={cn(
+            'absolute flex h-9 -translate-y-1/2 items-center gap-2.5 rounded-xl pl-1 text-left text-[13px] font-medium leading-tight transition-colors duration-200 sm:pl-3 sm:text-base',
+            pointed && !active && 'text-muted'
+          )}
+          style={place}
+        >
+          {!layout.small && (
+            <CategoryIcon
+              category={row.category}
+              className={cn('size-4 shrink-0', active ? 'text-highlight' : 'text-muted')}
+            />
+          )}
+          {categoryLabel(row.category)}
+          {sortedBy === row.category && <ArrowDownWideNarrow aria-hidden className="size-4 shrink-0 text-highlight" />}
+        </button>
+      );
+    },
+  };
+  const map = { columns, rows, layout, pointed, max: scaleTop(rows), ...handles };
+
   return (
     <div className="rounded-3xl border bg-surface p-3 sm:p-6">
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-5 flex items-center justify-between gap-3">
         <p className="px-1 text-sm text-muted">
-          {flat ? 'Bigger, brighter lights pay more.' : 'Taller towers pay more. Choose a category to compare every card.'}
+          {flat ? 'Bigger and brighter pays more.' : 'Taller pays more.'}
+          {cards.length > 1 && ' Drag a card to move it.'}
         </p>
-        <div role="group" aria-label="View" className="flex rounded-2xl bg-raised p-1">
+        <div role="group" aria-label="View" className="flex shrink-0 rounded-2xl bg-raised p-1">
           {VIEWS.map(({ id, label }) => (
             <button
               key={id}
@@ -115,7 +200,7 @@ export default function RewardMap({ cards, picks }: RewardMapProps) {
       <div ref={frameRef} className="overflow-x-auto overflow-y-hidden" style={{ minHeight: layout.height }}>
         {available > 0 && (
           <div
-            className="relative"
+            className={cn('relative', drag && 'cursor-grabbing')}
             style={{ width: layout.width, height: layout.height }}
             onPointerMove={(event) => event.pointerType === 'mouse' && pointAt(event)}
             onPointerLeave={(event) => event.pointerType === 'mouse' && setHovered(null)}
@@ -124,71 +209,7 @@ export default function RewardMap({ cards, picks }: RewardMapProps) {
               if (event.detail > 0) pointAt(event, (event.nativeEvent as PointerEvent).pointerType !== 'mouse');
             }}
           >
-            {flat ? <Lights {...map} pointed={pointed} /> : <Skyline {...map} pointed={pointed} />}
-
-            {ordered.map((card, column) => {
-              const x = flat ? layout.left + (column + 0.5) * layout.columnWidth : floor.x(column, 0);
-              const faded = activeCard ? activeCard !== card.id : activeRow && !activeRow.winners.includes(card.id);
-              return (
-                <Link
-                  key={card.id}
-                  href={cardHref(card.id)}
-                  data-card={card.id}
-                  aria-label={`${shortName(card.name)} details`}
-                  title={shortName(card.name)}
-                  onFocus={(event) => event.currentTarget.matches(':focus-visible') && setHovered({ cardId: card.id })}
-                  onBlur={() => setHovered(null)}
-                  className="absolute left-0 top-1 rounded-md transition-transform duration-500 ease-out"
-                  style={{ width: layout.artWidth, transform: `translateX(${x - layout.artWidth / 2}px)` }}
-                >
-                  {/* Toned down rather than see-through, so nothing behind it shows */}
-                  <CardArt
-                    name={card.name}
-                    issuer={card.issuer}
-                    imageUrl={card.image_url}
-                    sizes="96px"
-                    className={cn('shadow-lg transition duration-200', faded && 'brightness-150 contrast-[0.35] saturate-50 dark:brightness-[0.45] dark:contrast-100')}
-                  />
-                </Link>
-              );
-            })}
-
-            {/* Category names stay in view when there are too many cards to fit */}
-            <div
-              className={cn('sticky left-0', layout.width > available && 'bg-surface')}
-              style={{ width: layout.left, height: layout.height }}
-            >
-              {rows.map((row, index) => {
-                const y = flat ? layout.top + (index + 0.5) * layout.rowHeight : floor.y(index + 0.5);
-                const active = row === activeRow;
-                return (
-                  <button
-                    key={row.category}
-                    type="button"
-                    data-category={row.category}
-                    aria-pressed={sortedBy === row.category}
-                    aria-label={`${categoryLabel(row.category)}: ${summary(row, cards)} Sort cards by this category`}
-                    onClick={() => setSortedBy(sortedBy === row.category ? null : row.category)}
-                    onFocus={(event) => event.currentTarget.matches(':focus-visible') && setHovered({ category: row.category })}
-                    onBlur={() => setHovered(null)}
-                    className={cn(
-                      'absolute left-0 top-0 flex items-center gap-2.5 rounded-xl pl-1 text-left text-[13px] font-medium leading-tight transition duration-500 ease-out sm:pl-3 sm:text-base',
-                      pointed && !active && 'text-muted'
-                    )}
-                    style={{ width: layout.left - 4, height: 34, transform: `translateY(${y - 17}px)` }}
-                  >
-                    {!layout.small && (
-                      <CategoryIcon
-                        category={row.category}
-                        className={cn('size-4 shrink-0', active ? 'text-highlight' : 'text-muted')}
-                      />
-                    )}
-                    {categoryLabel(row.category)}
-                    {sortedBy === row.category && <ArrowDownWideNarrow aria-hidden className="size-4 shrink-0 text-highlight" />}
-                  </button>
-                );
-              })}
-            </div>
+            {flat ? <Lights {...map} /> : <Skyline {...map} rowAtRef={skylineRowAt} />}
           </div>
         )}
       </div>
@@ -214,7 +235,7 @@ const summary = (row: MapRow, cards: Card[]) =>
     ? `use ${list(row.winners.map((id) => nameOf(cards, id)), 'or')} for ${formatPercent(row.percents.get(row.winners[0]) ?? 0)} back.`
     : 'none of your cards pays a real bonus.';
 
-interface ReadoutProps extends RewardMapProps {
+interface ReadoutProps extends Omit<RewardMapProps, 'onReorder'> {
   rows: MapRow[];
   row: MapRow | undefined;
   cardId: string | null;
