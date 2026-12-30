@@ -1,5 +1,5 @@
 const pool = require('../lib/db');
-const { applicableRewards, baseRate } = require('./rewardRules');
+const { applicableRewards, baseRate, rewardsInEffect } = require('./rewardRules');
 
 const NO_CAP = { remaining: null, total: null, percentage: 0 };
 const UNDEFINED_TABLE = '42P01';
@@ -8,13 +8,15 @@ class RewardCalculator {
   /**
    * The best reward a card earns for a purchase made directly with the merchant, plus
    * `portal` if booking through the issuer's travel site would earn more.
+   * `stores` are the merchants named in the purchase, and `settings` the user's card settings.
    */
-  async calculateReward(card, category, amount = 0, date = new Date(), userId = null, centsPerPoint = 1) {
-    const rewards = typeof card.rewards === 'string' ? JSON.parse(card.rewards) : card.rewards;
-    const fallbackRate = baseRate(rewards, date);
+  async calculateReward(card, category, amount = 0, options = {}) {
+    const { date = new Date(), userId = null, centsPerPoint = 1, stores = [], settings = {} } = options;
+    const rewards = rewardsInEffect(card, settings, date);
+    const fallbackRate = baseRate(rewards);
 
-    const options = await Promise.all(
-      applicableRewards(rewards, category, date).map(async (reward) => {
+    const candidates = await Promise.all(
+      applicableRewards(rewards, category, stores).map(async (reward) => {
         const spent =
           reward.cap && userId
             ? await this.getCurrentSpending(userId, card.id, category, reward, date)
@@ -23,8 +25,8 @@ class RewardCalculator {
       })
     );
 
-    const best = (candidates) =>
-      candidates.reduce((top, option) => (!top || option.rate > top.rate ? option : top), null);
+    const best = (group) =>
+      group.reduce((top, option) => (!top || option.rate > top.rate ? option : top), null);
     const describe = ({ reward, spent, rate }) => ({
       category: reward.category,
       multiplier: Number(reward.multiplier),
@@ -33,8 +35,8 @@ class RewardCalculator {
       notes: reward.notes || '',
     });
 
-    const direct = best(options.filter(({ reward }) => !reward.portal_only));
-    const portal = best(options.filter(({ reward }) => reward.portal_only));
+    const direct = best(candidates.filter(({ reward }) => !reward.portal_only));
+    const portal = best(candidates.filter(({ reward }) => reward.portal_only));
 
     const result = direct ? describe(direct) : this.getBaseReward(amount, fallbackRate, centsPerPoint);
     return {
@@ -108,18 +110,22 @@ class RewardCalculator {
    */
   getCapPeriod(reward, currentDate) {
     const date = new Date(currentDate);
-    const year = date.getFullYear();
-    const month = date.getMonth();
+    const year = date.getUTCFullYear();
+    const month = date.getUTCMonth();
+    const range = (from, to) => ({
+      startDate: new Date(Date.UTC(year, from, 1)),
+      endDate: new Date(Date.UTC(year, to, 0)),
+    });
     const notes = (reward.notes || '').toLowerCase();
 
     if (notes.includes('month') || notes.includes('/mo')) {
-      return { startDate: new Date(year, month, 1), endDate: new Date(year, month + 1, 0) };
+      return range(month, month + 1);
     }
     if (/quarter|\bq[1-4]\b/.test(notes)) {
       const first = Math.floor(month / 3) * 3;
-      return { startDate: new Date(year, first, 1), endDate: new Date(year, first + 3, 0) };
+      return range(first, first + 3);
     }
-    return { startDate: new Date(year, 0, 1), endDate: new Date(year, 11, 31) };
+    return range(0, 12);
   }
 
   getBaseReward(amount, rate = 1, centsPerPoint = 1) {
@@ -138,7 +144,6 @@ class RewardCalculator {
   calculateSimplicity(rewardInfo) {
     let score = 100;
     if (rewardInfo.capStatus.total) score -= 20;
-    if (rewardInfo.notes.toLowerCase().includes('activation')) score -= 25;
     return Math.max(0, score);
   }
 }

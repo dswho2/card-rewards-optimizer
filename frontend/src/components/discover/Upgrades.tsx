@@ -7,6 +7,7 @@ import CardArt from '@/components/CardArt';
 import CategoryIcon from '@/components/CategoryIcon';
 import LoadError from '@/components/LoadError';
 import { usePoints } from '@/contexts/PointsContext';
+import { useCardSettings } from '@/hooks/useCardSettings';
 import { categoryLabel, formatFee, formatPercent, shortName } from '@/lib/cards';
 import { getErrorMessage } from '@/lib/errors';
 import type { Card } from '@/types';
@@ -19,20 +20,21 @@ interface UpgradesProps {
 /** Categories where a card the user doesn't have would earn noticeably more. */
 export default function Upgrades({ catalog, onOpen }: UpgradesProps) {
   const { settings, walletKey } = usePoints();
+  const cardSettings = useCardSettings();
   const [gaps, setGaps] = useState<PortfolioGap[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(() => {
     let stale = false;
     setError(null);
-    getPortfolioGaps(settings)
+    getPortfolioGaps(settings, cardSettings)
       .then((next) => !stale && setGaps(next))
       .catch((err) => !stale && setError(getErrorMessage(err)));
     return () => {
       stale = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- a changed wallet changes the answer
-  }, [settings, walletKey]);
+  }, [settings, cardSettings, walletKey]);
 
   useEffect(load, [load]);
 

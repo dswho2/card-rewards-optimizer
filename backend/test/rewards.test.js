@@ -2,8 +2,9 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 require('./support/localDb');
 const RewardCalculator = require('../services/rewardCalculator');
-const { isActive, bestRate } = require('../services/rewardRules');
+const { isActive, bestRate, rewardsInEffect, activateBy, cleanCardSettings } = require('../services/rewardRules');
 const CategoryService = require('../services/categoryService');
+const { findStores } = require('../services/stores');
 const { cleanSettings, valueCard } = require('../services/pointPrograms');
 
 const calculator = new RewardCalculator();
@@ -18,13 +19,13 @@ test('reward dates include their first and last day', () => {
 });
 
 test('a flat-rate card counts in every category', () => {
-  assert.equal(bestRate([{ category: 'All', multiplier: 2 }], 'Dining', day), 2);
+  assert.equal(bestRate([{ category: 'All', multiplier: 2 }], 'Dining'), 2);
 });
 
 test('expired rewards are ignored', async () => {
   const result = await calculator.calculateReward(
     card({ category: 'Dining', multiplier: 5, end_date: '2025-12-31' }, { category: 'All', multiplier: 1.5 }),
-    'Dining', 100, day
+    'Dining', 100, { date: day }
   );
   assert.equal(result.effectiveRate, 1.5);
   assert.equal(result.rewardValue, '1.50');
@@ -33,7 +34,7 @@ test('expired rewards are ignored', async () => {
 test('spending above a cap earns the base rate', async () => {
   const result = await calculator.calculateReward(
     card({ category: 'Grocery', multiplier: 6, cap: 1000 }, { category: 'All', multiplier: 1 }),
-    'Grocery', 2000, day
+    'Grocery', 2000, { date: day }
   );
   assert.equal(result.effectiveRate, 3.5);
   assert.equal(result.rewardValue, '70.00');
@@ -44,7 +45,7 @@ test('a cap that is used up falls back to the flat rate', () => {
 });
 
 test('cap periods come from the notes', () => {
-  const start = (notes) => calculator.getCapPeriod({ notes }, day).startDate.getMonth();
+  const start = (notes) => calculator.getCapPeriod({ notes }, day).startDate.getUTCMonth();
   assert.equal(start('up to $500 per month'), 5);
   assert.equal(start('rotating quarterly categories'), 3);
   assert.equal(start(null), 0);
@@ -68,7 +69,7 @@ test('a cached category keeps the method that found it', async () => {
 test('travel portal rates are reported beside the direct rate, not instead of it', async () => {
   const result = await calculator.calculateReward(
     card({ category: 'Travel', multiplier: 8, portal_only: true }, { category: 'Travel', multiplier: 4 }),
-    'Travel', 100, day, null, 1.5
+    'Travel', 100, { date: day, centsPerPoint: 1.5 }
   );
   assert.equal(result.effectiveRate, 4);
   assert.equal(result.percentBack, 6);
@@ -107,4 +108,69 @@ test('unusable points settings are ignored', () => {
     { redeem: { amex: 'delta' }, values: { 'delta.typical': 1.5 } }
   );
   assert.deepEqual(cleanSettings(null), { redeem: {}, values: {} });
+});
+
+test('a narrower travel rate wins over the general one, even when it is lower', () => {
+  const rewards = [{ category: 'Travel', multiplier: 3 }, { category: 'Flights', multiplier: 2 }];
+  assert.equal(bestRate(rewards, 'Flights'), 2);
+  assert.equal(bestRate(rewards, 'Hotels'), 3);
+  assert.equal(bestRate(rewards, 'Travel'), 3);
+  assert.equal(bestRate([{ category: 'Hotels', multiplier: 5 }], 'Travel'), 1);
+});
+
+test('store rates only count at that store', async () => {
+  const amazonCard = card({ category: 'Amazon', multiplier: 5 }, { category: 'All', multiplier: 1 });
+  const rate = async (description) =>
+    (await calculator.calculateReward(amazonCard, 'Online', 100, { stores: findStores(description) })).effectiveRate;
+  assert.equal(await rate('Amazon order'), 5);
+  assert.equal(await rate('New shoes online'), 1);
+  assert.deepEqual(findStores('Travel around the United States'), []);
+  assert.deepEqual(findStores('Uber Eats'), ['Uber Eats']);
+});
+
+test('rotating categories pay only in their quarter and once activated', () => {
+  const flex = card(
+    { category: 'Gas', multiplier: 5, reward_type: 'rotating', start_date: '2026-04-01', end_date: '2026-06-30' },
+    { category: 'Dining', multiplier: 5, reward_type: 'rotating', start_date: '2026-07-01', end_date: '2026-09-30' },
+    { category: 'All', multiplier: 1 }
+  );
+  const settings = { activated: ['x:2026-04-01', 'x:2026-07-01'] };
+  const rate = (category, options, date = day) => bestRate(rewardsInEffect(flex, options, date), category);
+  assert.equal(rate('Gas'), 1);
+  assert.equal(rate('Gas', settings), 5);
+  assert.equal(rate('Dining', settings), 1);
+  assert.equal(rate('Dining', settings, new Date('2026-07-01T00:00:00Z')), 5);
+});
+
+test('a choose-your-own card pays its bonus in one category', () => {
+  const choice = (category) => ({ category, multiplier: 3, reward_type: 'choice' });
+  const custom = card(choice('Gas'), choice('Travel'));
+  const rate = (category, settings) => bestRate(rewardsInEffect(custom, settings, day), category);
+  assert.equal(rate('Gas'), 3);
+  assert.equal(rate('Gas', { choices: { x: 'Travel' } }), 1);
+  assert.equal(rate('Flights', { choices: { x: 'Travel' } }), 3);
+  assert.equal(rate('Gas', { choices: { x: 'Yachts' } }), 3);
+
+  // The default doesn't depend on the order the database returns rewards in
+  const shuffled = card(choice('Travel'), choice('Gas'));
+  assert.deepEqual(rewardsInEffect(shuffled).map((r) => r.category), ['Gas']);
+});
+
+test('activation deadlines come from the notes, and odd settings are ignored', () => {
+  assert.equal(activateBy({ notes: 'First $1,500. Activate by March 14, 2027' }), '2027-03-14');
+  assert.equal(activateBy({ notes: 'Activation opens March 15, 2027' }), null);
+  assert.deepEqual(cleanCardSettings({ activated: 'x', choices: { a: 1, b: 'Gas' } }), { activated: [], choices: { b: 'Gas' } });
+  assert.deepEqual(cleanCardSettings(null), { activated: [], choices: {} });
+});
+
+test('purchases land in the narrowest category', () => {
+  const service = new CategoryService();
+  const category = (text) => service.enhancedKeywordMatch(text).category;
+  assert.equal(category('Flight to Los Angeles'), 'Flights');
+  assert.equal(category('Booking a hotel in NYC'), 'Hotels');
+  assert.equal(category('Rental car'), 'Travel');
+  assert.equal(category('Uber to the airport'), 'Transit');
+  assert.equal(category('Uber Eats'), 'Dining');
+  assert.equal(category('Netflix subscription'), 'Streaming');
+  assert.equal(service.narrow({ category: 'Travel', source: 'openai' }, 'Hilton in Austin').category, 'Hotels');
 });

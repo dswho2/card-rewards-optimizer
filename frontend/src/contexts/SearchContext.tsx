@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { getCardRecommendation, type DetectionMethod } from '@/app/api/user';
 import { usePoints } from '@/contexts/PointsContext';
+import { useCardSettings } from '@/hooks/useCardSettings';
 import { getErrorMessage } from '@/lib/errors';
 import type { RecommendationResponse } from '@/types';
 
@@ -33,6 +34,7 @@ const SearchContext = createContext<SearchContextValue | undefined>(undefined);
 /** Lives above the pages, so a result is still there after visiting another page. */
 export function SearchProvider({ children }: { children: React.ReactNode }) {
   const { settings, walletKey } = usePoints();
+  const cardSettings = useCardSettings();
   const [input, setInput] = useState('');
   const [amount, setAmount] = useState('');
   const [query, setQuery] = useState<Query | null>(null);
@@ -40,14 +42,14 @@ export function SearchProvider({ children }: { children: React.ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<RecommendationResponse | null>(null);
 
-  // Also looks up the same purchase again when the user's cards or points values change
+  // Also looks up the same purchase again when the user's cards or settings change
   useEffect(() => {
     if (!query || walletKey === null) return;
     let stale = false;
     const { description, amount: dollars, ...options } = query;
 
     setLoading(true);
-    getCardRecommendation(description, dollars, { ...options, pointSettings: settings })
+    getCardRecommendation(description, dollars, { ...options, pointSettings: settings, cardSettings })
       .then((response) => {
         if (stale) return;
         setResult(response);
@@ -62,7 +64,7 @@ export function SearchProvider({ children }: { children: React.ReactNode }) {
     return () => {
       stale = true;
     };
-  }, [query, settings, walletKey]);
+  }, [query, settings, cardSettings, walletKey]);
 
   const reset = useCallback(() => {
     setInput('');

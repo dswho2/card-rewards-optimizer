@@ -32,7 +32,7 @@ export default function AskView() {
         >
           What are you buying?
         </h1>
-        <AskForm />
+        <AskForm centered={!hasResult} />
         {error && <p role="alert" className="mt-4 text-danger">{error}</p>}
       </motion.div>
 

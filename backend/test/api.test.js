@@ -136,3 +136,43 @@ test('point values cover every card and the sample wallet', async () => {
   assert.equal(body.sampleCardIds.length, 5);
   assert.ok(body.programs.find((p) => p.id === 'chase').options.every((o) => o.centsPerPoint > 0));
 });
+
+test('rotating categories count once the user says they are activated', async () => {
+  const flex = cards.find((c) => c.name === 'Chase Freedom Flex');
+  const ask = async (cardSettings) => {
+    const { body } = await request(app).post('/api/recommend-card').send({
+      description: 'groceries', amount: 100, date: '2027-01-15', cardSettings,
+    });
+    return body.recommendations.find((r) => r.cardId === flex.id);
+  };
+
+  const before = await ask();
+  assert.equal(before.effectiveRate, 1);
+  assert.equal(before.rotating.effectiveRate, 5);
+  assert.equal(before.rotating.activateBy, '2027-03-14');
+
+  const after = await ask({ activated: [before.rotating.quarter] });
+  assert.equal(after.effectiveRate, 5);
+  assert.equal(after.rotating, null);
+});
+
+test('naming the store brings in its card', async () => {
+  const token = await signUp('gus');
+  await save(token, 'The New United Quest Card');
+  const rate = async (description) => (await request(app).post('/api/recommend-card').set(auth(token))
+    .send({ description, amount: 100 })).body.recommendations[0].effectiveRate;
+  assert.equal(await rate('United flight to Denver'), 4);
+  assert.equal(await rate('Flight to Denver'), 2);
+});
+
+test('every reward uses a known category and a sensible rate', () => {
+  const { STORES } = require('../services/stores');
+  const known = new Set(['All', 'Dining', 'Grocery', 'Gas', 'Flights', 'Hotels', 'Travel', 'Transit', 'Streaming',
+    'Entertainment', 'Online', 'Drugstores', ...Object.keys(STORES)]);
+  for (const card of cards) {
+    for (const reward of card.rewards) {
+      assert.ok(known.has(reward.category), `${card.name}: ${reward.category}`);
+      assert.ok(reward.multiplier >= 1 && reward.multiplier <= 10, `${card.name}: ${reward.multiplier}`);
+    }
+  }
+});

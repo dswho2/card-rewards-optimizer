@@ -11,6 +11,23 @@ interface ModalProps {
   className?: string;
 }
 
+const SCROLL_KEYS = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'];
+
+/**
+ * Keeps the page behind a dialog still. Hiding its scrollbar would do that too, but makes
+ * the whole page jump sideways.
+ */
+function keepPageStill(event: Event) {
+  if (event instanceof WheelEvent && event.ctrlKey) return; // zooming
+  if (window.TouchEvent && event instanceof TouchEvent && event.touches.length > 1) return;
+  if (event instanceof KeyboardEvent && !SCROLL_KEYS.includes(event.key)) return;
+
+  const target = event.target as HTMLElement;
+  if (event instanceof KeyboardEvent && target.closest('input, select, textarea')) return;
+  const scroller = target.closest('.modal-scroll');
+  if (!scroller || scroller.scrollHeight <= scroller.clientHeight) event.preventDefault();
+}
+
 /** A native dialog: the browser keeps focus inside, closes on Escape and returns focus after. */
 export default function Modal({ title, onClose, children, className }: ModalProps) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -18,9 +35,15 @@ export default function Modal({ title, onClose, children, className }: ModalProp
 
   useEffect(() => {
     const dialog = ref.current;
-    dialog?.showModal();
-    dialog?.querySelector<HTMLElement>('[data-autofocus]')?.focus();
-    return () => dialog?.close();
+    if (!dialog) return;
+    dialog.showModal();
+    dialog.querySelector<HTMLElement>('[data-autofocus]')?.focus({ preventScroll: true });
+    const events = ['wheel', 'touchmove', 'keydown'];
+    events.forEach((name) => dialog.addEventListener(name, keepPageStill, { passive: false }));
+    return () => {
+      events.forEach((name) => dialog.removeEventListener(name, keepPageStill));
+      dialog.close();
+    };
   }, []);
 
   return (

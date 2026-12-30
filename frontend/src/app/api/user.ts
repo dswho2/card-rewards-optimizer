@@ -1,5 +1,6 @@
 import { apiRequest } from '@/lib/apiClient';
-import type { Card, PointSettings, PointValues, RecommendationResponse } from '@/types';
+import { today } from '@/lib/cards';
+import type { Card, CardSettings, PointSettings, PointValues, RecommendationResponse } from '@/types';
 
 export type ApiCard = Card;
 
@@ -43,6 +44,7 @@ export interface RecommendationOptions {
   /** Set when the user corrects the category. */
   category?: string;
   pointSettings?: PointSettings;
+  cardSettings?: CardSettings;
 }
 
 export function getCardRecommendation(
@@ -52,7 +54,7 @@ export function getCardRecommendation(
 ): Promise<RecommendationResponse> {
   return apiRequest<RecommendationResponse>('/api/recommend-card', {
     method: 'POST',
-    body: { description, amount, date: new Date().toISOString(), ...options },
+    body: { description, amount, date: today(), ...options },
     fallbackMessage: 'We couldn’t get a recommendation. Please try again.',
   });
 }
@@ -91,10 +93,13 @@ export interface PortfolioGap {
 }
 
 /** Categories where a card the user doesn't have would earn at least 1% more. Rates are percent back. */
-export async function getPortfolioGaps(pointSettings: PointSettings): Promise<PortfolioGap[]> {
+export async function getPortfolioGaps(
+  pointSettings: PointSettings,
+  cardSettings: CardSettings
+): Promise<PortfolioGap[]> {
   const { gaps } = await apiRequest<{ gaps: PortfolioGap[] }>('/api/cards/analyze-portfolio', {
     method: 'POST',
-    body: { mode: 'auto', pointSettings },
+    body: { mode: 'auto', pointSettings, cardSettings },
     fallbackMessage: 'We couldn’t check your cards for upgrades. Please try again.',
   });
   return gaps;

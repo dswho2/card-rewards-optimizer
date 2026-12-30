@@ -1,8 +1,10 @@
 const db = require('../lib/db');
-const { bestRate, bestReward } = require('./rewardRules');
+const { bestRate, bestReward, cleanCardSettings, rewardsInEffect } = require('./rewardRules');
 const { cleanSettings, valueCard } = require('./pointPrograms');
 
-const GAP_CATEGORIES = ['Dining', 'Grocery', 'Gas', 'Travel', 'Entertainment', 'Online'];
+const GAP_CATEGORIES = [
+  'Dining', 'Grocery', 'Gas', 'Flights', 'Hotels', 'Travel', 'Transit', 'Streaming', 'Entertainment', 'Online', 'Drugstores',
+];
 
 const byRateThenFee = (a, b) => b.rate - a.rate || a.card.annual_fee - b.card.annual_fee;
 
@@ -15,7 +17,7 @@ class PortfolioAnalyzer {
     this.MAX_PER_GAP = 3; // Per category in the gap analysis
   }
 
-  async analyzePortfolio(userId, mode, category = null, pointSettings = {}) {
+  async analyzePortfolio(userId, mode, category = null, pointSettings = {}, cardSettings = {}) {
     if (mode === 'category' && !category) {
       throw new Error('Category is required for category mode');
     }
@@ -27,7 +29,11 @@ class PortfolioAnalyzer {
     // Rates below are percent back: points earned times what those points are worth
     const settings = cleanSettings(pointSettings);
     const heldNames = owned.map((card) => card.name);
+    const choices = cleanCardSettings(cardSettings);
     for (const card of allCards) {
+      // Rates for ordinary purchases. Travel portals don't sell those, and a rotating category
+      // only lasts a quarter, so a card you don't have isn't suggested because of one.
+      card.direct = rewardsInEffect(card, choices).filter((reward) => !reward.portal_only);
       card.centsPerPoint = valueCard(card, [...heldNames, card.name], settings).centsPerPoint;
     }
 
@@ -78,7 +84,7 @@ class PortfolioAnalyzer {
         issuer: card.issuer,
         rate,
         annualFee: card.annual_fee,
-        reward: bestReward(card.rewards.filter((r) => !r.portal_only), category),
+        reward: bestReward(card.direct, category),
         imageUrl: card.image_url,
       })),
       marketLeaders: this.betterCards(available, category, userBestRate, this.MAX_RECOMMENDATIONS).map(
@@ -92,10 +98,8 @@ class PortfolioAnalyzer {
     };
   }
 
-  /** Travel portal rates are left out: they don't apply to ordinary purchases. */
   percentBack(card, category) {
-    const direct = card.rewards.filter((reward) => !reward.portal_only);
-    return Math.round(bestRate(direct, category) * card.centsPerPoint * 100) / 100;
+    return Math.round(bestRate(card.direct, category) * card.centsPerPoint * 100) / 100;
   }
 
   /** Highest rate any of these cards pays for a category (1x if there are none). */

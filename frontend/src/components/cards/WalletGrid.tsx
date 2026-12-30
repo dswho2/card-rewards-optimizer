@@ -1,7 +1,7 @@
 'use client';
 
 import {
-  DndContext, KeyboardSensor, PointerSensor, TouchSensor, closestCenter, useSensor, useSensors,
+  DndContext, KeyboardSensor, MouseSensor, TouchSensor, closestCenter, useSensor, useSensors,
   type DragEndEvent,
 } from '@dnd-kit/core';
 import { SortableContext, arrayMove, rectSortingStrategy, sortableKeyboardCoordinates, useSortable } from '@dnd-kit/sortable';
@@ -9,7 +9,8 @@ import { CSS } from '@dnd-kit/utilities';
 import { GripVertical, X } from 'lucide-react';
 import CardArt from '@/components/CardArt';
 import TiltCard from '@/components/TiltCard';
-import { activeRewards, categoryLabel, formatFee, formatRate, shortName } from '@/lib/cards';
+import { useCardSettings } from '@/hooks/useCardSettings';
+import { bonusRewards, formatFee, formatRate, rewardInText, shortName } from '@/lib/cards';
 import { cn } from '@/lib/utils';
 import type { Card } from '@/types';
 
@@ -18,40 +19,55 @@ interface WalletCardProps {
   dimmed: boolean;
   onRemove: (card: Card) => void;
   onPoint: (cardId: string | null) => void;
+  onOpen: (card: Card) => void;
 }
 
-function WalletCard({ card, dimmed, onRemove, onPoint }: WalletCardProps) {
+function WalletCard({ card, dimmed, onRemove, onPoint, onOpen }: WalletCardProps) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } =
     useSortable({ id: card.id });
   const name = shortName(card.name);
-  const rewards = activeRewards(card).filter((r) => r.category !== 'All').slice(0, 3);
+  const rewards = bonusRewards(card, useCardSettings()).slice(0, 3);
 
   return (
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform), transition }}
       className={cn('group relative', isDragging && 'z-10')}
-      onPointerEnter={() => onPoint(card.id)}
+      onPointerEnter={(event) => event.pointerType === 'mouse' && onPoint(card.id)}
       onPointerLeave={() => onPoint(null)}
     >
       <div className={cn('transition duration-300', dimmed && 'opacity-30 saturate-50', isDragging && 'scale-105')}>
-        <TiltCard>
-          <CardArt
-            name={card.name}
-            issuer={card.issuer}
-            imageUrl={card.image_url}
-            sizes="(min-width: 1024px) 340px, (min-width: 640px) 45vw, 90vw"
-            className="shadow-[0_24px_48px_-20px_rgb(0_0_0/0.7)]"
-          />
-        </TiltCard>
+        {/* The whole card can be dragged. The handle below does the same for the keyboard. */}
+        <div
+          {...listeners}
+          className="cursor-grab touch-manipulation select-none active:cursor-grabbing"
+        >
+          <TiltCard>
+            <CardArt
+              name={card.name}
+              issuer={card.issuer}
+              imageUrl={card.image_url}
+              sizes="(min-width: 1024px) 340px, (min-width: 640px) 45vw, 90vw"
+              className="shadow-[0_24px_48px_-20px_rgb(0_0_0/0.7)]"
+            />
+          </TiltCard>
+        </div>
         <div className="mt-4 flex items-start gap-1">
           <div className="min-w-0 flex-1">
-            <h3 className="text-lg font-semibold">{name}</h3>
+            <h3 className="text-lg font-semibold">
+              <button
+                type="button"
+                onClick={() => onOpen(card)}
+                className="rounded text-left underline-offset-4 hover:underline"
+              >
+                {name}
+              </button>
+            </h3>
             <p className="text-sm text-muted">{formatFee(card.annual_fee)}</p>
             <p className="mt-1 text-sm">
               {rewards.length > 0
                 ? rewards
-                    .map((r) => `${formatRate(r.multiplier)} ${categoryLabel(r.category).toLowerCase()}${r.portal_only ? ' via portal' : ''}`)
+                    .map((r) => `${formatRate(r.multiplier)} ${rewardInText(card, r)}${r.portal_only ? ' via portal' : ''}`)
                     .join(', ')
                 : 'Same rate everywhere'}
             </p>
@@ -87,12 +103,14 @@ interface WalletGridProps {
   onRemove: (card: Card) => void;
   onReorder: (cards: Card[]) => void;
   onPoint: (cardId: string | null) => void;
+  onOpen: (card: Card) => void;
 }
 
-export default function WalletGrid({ cards, highlightedId, onRemove, onReorder, onPoint }: WalletGridProps) {
+export default function WalletGrid({ cards, highlightedId, onRemove, onReorder, onPoint, onOpen }: WalletGridProps) {
   const sensors = useSensors(
-    useSensor(PointerSensor),
-    useSensor(TouchSensor),
+    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
+    // A short hold, so swiping over a card still scrolls the page
+    useSensor(TouchSensor, { activationConstraint: { delay: 220, tolerance: 8 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   );
 
@@ -114,6 +132,7 @@ export default function WalletGrid({ cards, highlightedId, onRemove, onReorder, 
               dimmed={highlightedId !== null && highlightedId !== card.id}
               onRemove={onRemove}
               onPoint={onPoint}
+              onOpen={onOpen}
             />
           ))}
         </ul>

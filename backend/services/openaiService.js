@@ -72,14 +72,18 @@ class OpenAIService {
     return `You are a financial categorization expert. Categorize this purchase description into one of these specific categories:
 
 CATEGORIES:
-- Travel: flights, hotels, car rentals, rideshare, transit, vacation expenses
+- Flights: airline tickets and other purchases from airlines
+- Hotels: hotels, motels, resorts, vacation rentals
+- Travel: other trip costs, such as car rentals, cruises, tours, travel agencies
 - Dining: restaurants, takeout, delivery, bars, coffee shops, food services
 - Grocery: supermarkets, grocery stores, food shopping, wholesale clubs
 - Gas: gas stations, fuel purchases, automotive fuel
-- Entertainment: movies, streaming services, concerts, events, gaming, subscriptions
+- Streaming: video and music streaming subscriptions
+- Entertainment: movies, concerts, events, gaming
 - Online: e-commerce, online shopping, digital purchases, app stores
-- Transit: public transportation, parking, tolls, commuter costs
-- Healthcare: medical expenses, pharmacy, dental, vision care
+- Transit: public transportation, taxis, rideshare, parking, tolls, commuter costs
+- Drugstores: pharmacies and drugstores
+- Healthcare: medical expenses, dental, vision care
 - Insurance: insurance premiums, policy payments
 - Utilities: electricity, gas bills, water, internet, phone services
 - Other: anything that doesn't fit the above categories
@@ -169,7 +173,7 @@ Respond ONLY with valid JSON in this exact format:
 
       // Validate category
       const validCategories = [
-        'Travel', 'Dining', 'Grocery', 'Gas', 'Entertainment', 
+        'Flights', 'Hotels', 'Travel', 'Dining', 'Grocery', 'Gas', 'Streaming', 'Entertainment', 'Drugstores',
         'Online', 'Transit', 'Healthcare', 'Insurance', 'Utilities', 'Other'
       ];
       

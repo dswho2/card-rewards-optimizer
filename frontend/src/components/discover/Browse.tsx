@@ -7,8 +7,9 @@ import TiltCard from '@/components/TiltCard';
 import { Button } from '@/components/ui/button';
 import { fieldClass } from '@/components/ui/field';
 import { usePoints } from '@/contexts/PointsContext';
+import { useCardSettings } from '@/hooks/useCardSettings';
 import { useUser } from '@/contexts/UserContext';
-import { CATEGORIES, activeRewards, categoryLabel, formatFee, formatPercent, formatRate, matchesSearch, percentBack, rateFor, shortName } from '@/lib/cards';
+import { CATEGORIES, activeRewards, categoryInText, categoryLabel, formatFee, formatPercent, formatRate, matchesSearch, percentBack, rateFor, shortName } from '@/lib/cards';
 import { cn } from '@/lib/utils';
 import type { Card } from '@/types';
 
@@ -27,6 +28,7 @@ interface BrowseProps {
 export default function Browse({ catalog, initialCategory, onOpen }: BrowseProps) {
   const { centsPerPoint } = usePoints();
   const { cards: owned } = useUser();
+  const cardSettings = useCardSettings();
   const [text, setText] = useState('');
   const [issuer, setIssuer] = useState('');
   const [fee, setFee] = useState('');
@@ -43,13 +45,13 @@ export default function Browse({ catalog, initialCategory, onOpen }: BrowseProps
       .filter((card) => !issuer || card.issuer === issuer)
       .filter((card) => !fee || FEES[fee](card.annual_fee))
       .map((card) => {
-        const rate = category ? rateFor(card, category) : 0;
+        const rate = category ? rateFor(card, category, cardSettings) : 0;
         return { card, rate, percent: percentBack(rate, centsPerPoint(card.id)) };
       });
     return category
       ? matches.sort((a, b) => b.percent - a.percent || a.card.annual_fee - b.card.annual_fee)
       : matches;
-  }, [catalog, text, issuer, fee, category, centsPerPoint]);
+  }, [catalog, text, issuer, fee, category, cardSettings, centsPerPoint]);
 
   const clear = () => {
     setText('');
@@ -102,7 +104,7 @@ export default function Browse({ catalog, initialCategory, onOpen }: BrowseProps
 
       <p aria-live="polite" className="mb-6 mt-5 text-muted">
         {results.length} {results.length === 1 ? 'card' : 'cards'}
-        {category && `, best for ${categoryLabel(category).toLowerCase()} first`}
+        {category && `, best for ${categoryInText(category)} first`}
       </p>
 
       {results.length === 0 ? (

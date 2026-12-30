@@ -1,22 +1,11 @@
 // src/types/index.ts
 
-export type Category =
-  | 'Grocery'
-  | 'Dining'
-  | 'Gas'
-  | 'Travel'
-  | 'Online'
-  | 'Entertainment'
-  | 'Transit'
-  | 'Healthcare'
-  | 'Utilities'
-  | 'Insurance'
-  | 'Other'
-  | 'All';
-
 export interface Reward {
-  category: Category;
+  /** A purchase category, "All", or a store the rate is limited to, such as "United". */
+  category: string;
   multiplier: number;
+  /** "rotating" has to be activated each quarter. "choice" is one of several to pick from.
+   *  "partner" is a limited offer with one company. */
   reward_type?: string;
   cap?: number | null;
   portal_only?: boolean;
@@ -72,6 +61,15 @@ export interface CardRecommendation {
     percentBack: number;
     rewardValue: string;
   } | null;
+  /** Set when activating this quarter's rotating categories would earn more. */
+  rotating: {
+    quarter: string;
+    /** The last day to activate, as YYYY-MM-DD. */
+    activateBy: string | null;
+    effectiveRate: number;
+    percentBack: number;
+    rewardValue: string;
+  } | null;
 }
 
 export interface RecommendationResponse {
@@ -86,6 +84,12 @@ export interface RecommendationResponse {
     date: string;
     cardsAnalyzed: number;
   };
+}
+
+/** `activated` lists rotating quarters as "cardId:start date". `choices` maps a card to its chosen category. */
+export interface CardSettings {
+  activated: string[];
+  choices: Record<string, string>;
 }
 
 /** `redeem` maps a program to how its points are used; `values` maps "program.option" to cents. */

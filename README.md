@@ -534,3 +534,27 @@ Each program has a default value in `backend/services/pointPrograms.js`, along w
 cash, travel and transfer options. People can change them on the Points page, and the
 choices are kept in their browser. Rates that need a bank's travel portal are shown
 separately and never decide the ranking.
+
+## 🗂️ **Card data**
+
+`backend/data/Chase_AE_BOFA_C1.json` holds every card and its rewards, last checked in
+December 2026. `backend/scripts/importCards.ts` loads it into a database.
+
+- `category` is a purchase category, `All` for the base rate, or a store from
+  `backend/services/stores.js` such as `United` or `Amazon`. Store rates only count when
+  the purchase names that store.
+- `Flights`, `Hotels` and `Transit` use a card's `Travel` rate unless it lists its own.
+- `reward_type` says how a rate is paid:
+  - `fixed`: always.
+  - `rotating`: between its start and end dates, once the owner activates it. Write the
+    deadline in the notes as "Activate by March 14, 2027" or "Activation opens March 15, 2027".
+    Add new quarters when the bank announces them.
+  - `choice`: only in the one category the owner has picked. Gas until they do.
+  - `partner`: a limited offer, such as Lyft. It counts, but is listed last.
+
+Which quarters are activated, chosen categories, quick picks and category order are kept in
+the person's browser.
+
+Deploy the code and import this data together. The older data uses `Hotels` and `Flights`
+for rates that only apply at one hotel chain or airline, which this code would apply
+everywhere.

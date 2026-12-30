@@ -75,7 +75,7 @@ const CARD_PROGRAMS = [
   { card: /savor|quicksilver|spark .*cash/i, program: 'capitalone', needs: /venture (x|rewards)|spark .*miles/i },
 ];
 
-const PORTALS = { Chase: 'Chase Travel', 'American Express': 'Amex Travel', 'Capital One': 'Capital One Travel' };
+const PORTALS = { Chase: 'Chase Travel', 'American Express': 'Amex Travel', 'Capital One': 'Capital One Travel', 'Bank of America': 'BofA Travel Center' };
 const CASH_CPP = 1;
 const MAX_CPP = 20;
 

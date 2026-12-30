@@ -1,12 +1,17 @@
 import {
-  Fuel, HeartPulse, Package, Plane, Plug, Shield, ShoppingBasket, Tag, Ticket, TrainFront, Utensils,
+  BedDouble, Fuel, HeartPulse, Luggage, Package, Pill, Plane, Plug, Shield, ShoppingBasket, Tag, Ticket, TrainFront,
+  Tv, Utensils,
   type LucideIcon,
 } from 'lucide-react';
 
 const ICONS: Record<string, LucideIcon> = {
   Dining: Utensils,
   Grocery: ShoppingBasket,
-  Travel: Plane,
+  Flights: Plane,
+  Hotels: BedDouble,
+  Travel: Luggage,
+  Streaming: Tv,
+  Drugstores: Pill,
   Gas: Fuel,
   Online: Package,
   Entertainment: Ticket,

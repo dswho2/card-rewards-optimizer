@@ -52,6 +52,8 @@
   }
   html {
     scroll-padding-top: 5rem;
+    /* Short pages keep the same width as long ones */
+    scrollbar-gutter: stable;
   }
   body {
     @apply bg-background text-foreground;
@@ -118,8 +120,11 @@ dialog.modal::backdrop {
     transform: translateY(12px) scale(0.98);
   }
 }
-body:has(dialog[open]) {
-  overflow: hidden;
+/* The part of a dialog that scrolls. Modal stops everything behind it from scrolling. */
+.modal-scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
 }
 
 /* The theme change spreads from the toggle. ThemeToggle sets --x and --y. */

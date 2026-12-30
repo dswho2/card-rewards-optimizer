@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { Plane } from 'lucide-react';
 import CardArt from '@/components/CardArt';
 import CategoryIcon from '@/components/CategoryIcon';
-import { categoryLabel, formatPercent, formatRate, shortName, type CategoryPick } from '@/lib/cards';
+import { categoryInText, categoryLabel, formatPercent, formatRate, shortName, type CategoryPick } from '@/lib/cards';
 import { cn } from '@/lib/utils';
 
 /** At or below this, a category has no real bonus card. */
@@ -12,30 +12,42 @@ const WEAK_PERCENT = 1.7;
 
 interface CoverageListProps {
   picks: CategoryPick[];
+  /** The category being pointed at. */
+  pointed: string | null;
+  /** The card being pointed at above, whose categories light up. */
   pointedCardId: string | null;
-  onPoint: (cardId: string | null) => void;
+  onPoint: (category: string | null) => void;
 }
 
-export default function CoverageList({ picks, pointedCardId, onPoint }: CoverageListProps) {
+export default function CoverageList({ picks, pointed, pointedCardId, onPoint }: CoverageListProps) {
   return (
     <ul className="grid gap-3 sm:grid-cols-2">
       {picks.map(({ category, card, rate, percent, portal }) => {
         const weak = rate <= 1 || percent <= WEAK_PERCENT;
+        const isPointed = pointed === category;
+        const lit = isPointed || (pointed === null && pointedCardId === card.id);
+        const faded = pointed === null && pointedCardId !== null && !lit;
         return (
           <li
             key={category}
-            onPointerEnter={() => onPoint(card.id)}
+            onPointerEnter={(event) => event.pointerType === 'mouse' && onPoint(category)}
             onPointerLeave={() => onPoint(null)}
             className={cn(
-              'rounded-3xl border bg-surface p-4 transition duration-300 hover:border-muted',
-              pointedCardId === card.id && 'border-highlight',
-              pointedCardId && pointedCardId !== card.id && 'opacity-40'
+              'rounded-3xl border bg-surface p-4 transition duration-200',
+              lit && 'border-highlight',
+              isPointed && 'bg-[color-mix(in_oklab,var(--highlight)_10%,var(--surface))] ring-1 ring-highlight',
+              faded && 'opacity-45'
             )}
           >
             <div className="flex items-center gap-4">
-              <CategoryIcon category={category} className="size-5 shrink-0 text-muted" />
+              <CategoryIcon
+                category={category}
+                className={cn('size-5 shrink-0 transition-colors', lit ? 'text-highlight' : 'text-muted')}
+              />
               <div className="min-w-0 flex-1">
-                <p className="text-sm text-muted">{categoryLabel(category)}</p>
+                <p className={cn('text-sm transition-colors', isPointed ? 'text-foreground' : 'text-muted')}>
+                  {categoryLabel(category)}
+                </p>
                 <p className="font-semibold">{shortName(card.name)}</p>
               </div>
               <div className="text-right">
@@ -56,7 +68,7 @@ export default function CoverageList({ picks, pointedCardId, onPoint }: Coverage
                   href={`/discover?category=${category}#browse`}
                   className="text-muted underline underline-offset-4 hover:text-foreground"
                 >
-                  Find a stronger card for {categoryLabel(category).toLowerCase()}
+                  Find a stronger card for {categoryInText(category)}
                 </Link>
               </p>
             )}

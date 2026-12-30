@@ -3,18 +3,20 @@
 import { useRef, useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'motion/react';
-import { Plane } from 'lucide-react';
+import { CalendarClock, Plane } from 'lucide-react';
 import type { DetectionMethod } from '@/app/api/user';
 import AnimatedNumber from '@/components/AnimatedNumber';
 import CardArt from '@/components/CardArt';
 import Glow from '@/components/Glow';
 import TiltCard from '@/components/TiltCard';
+import { Button } from '@/components/ui/button';
 import { useSearch } from '@/contexts/SearchContext';
 import {
   PURCHASE_CATEGORIES, cardColor, categoryLabel, formatCents, formatFee, formatMoney, formatPercent,
-  formatRate, shortName,
+  formatDay, formatRate, rewardNotes, shortName,
 } from '@/lib/cards';
 import { cn } from '@/lib/utils';
+import { usePreferences } from '@/store/usePreferences';
 import type { CardRecommendation, RecommendationResponse } from '@/types';
 import RedeemSelect from './RedeemSelect';
 
@@ -67,6 +69,7 @@ const earning = ({ effectiveRate, points }: CardRecommendation) =>
 export default function Result({ result }: { result: RecommendationResponse }) {
   const { recommendations: cards, category, metadata } = result;
   const { amount } = metadata;
+  const toggleActivated = usePreferences((s) => s.toggleActivated);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const answerRef = useRef<HTMLElement>(null);
 
@@ -87,6 +90,10 @@ export default function Result({ result }: { result: RecommendationResponse }) {
   const viaPortal = cards
     .filter((card) => card.portal && valueOf(card.portal) > valueOf(best))
     .sort((a, b) => valueOf(b.portal!) - valueOf(a.portal!))[0];
+
+  const ifActivated = cards
+    .filter((card) => card.rotating && valueOf(card.rotating) > valueOf(best))
+    .sort((a, b) => valueOf(b.rotating!) - valueOf(a.rotating!))[0];
 
   const difference = () => {
     if (!isBest) {
@@ -158,13 +165,36 @@ export default function Result({ result }: { result: RecommendationResponse }) {
                 onChange={() => setSelectedId(selected.cardId)}
               />
             )}
-            {selected.capStatus.total !== null && (
-              <p>Bonus rate stops after ${selected.capStatus.total.toLocaleString('en-US')} in spending</p>
-            )}
-            {/activat|rotat/i.test(selected.reasoning) && <p>{selected.reasoning}</p>}
+            {selected.category !== 'All' && selected.reasoning && <p>{rewardNotes(selected.reasoning)}</p>}
           </div>
         </div>
       </section>
+
+      {ifActivated?.rotating && (
+        <div className="mt-10 flex flex-wrap items-center gap-4 rounded-3xl border bg-surface p-5">
+          <span className="grid size-11 shrink-0 place-items-center rounded-full bg-raised">
+            <CalendarClock className="size-5" />
+          </span>
+          <span className="min-w-0 flex-1 basis-56">
+            <span className="block font-medium">
+              {formatValue(valueOf(ifActivated.rotating))} with {shortName(ifActivated.cardName)}, once activated
+            </span>
+            <span className="block text-muted">
+              It earns {formatRate(ifActivated.rotating.effectiveRate)} here this quarter
+              {ifActivated.rotating.activateBy && ` if you activate by ${formatDay(ifActivated.rotating.activateBy)}`}
+            </span>
+          </span>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setSelectedId(null);
+              toggleActivated(ifActivated.rotating!.quarter);
+            }}
+          >
+            I&apos;ve activated it
+          </Button>
+        </div>
+      )}
 
       {viaPortal?.portal && (
         <button
@@ -230,6 +260,11 @@ export default function Result({ result }: { result: RecommendationResponse }) {
                     {card.portal && (
                       <span className="block text-sm text-muted">
                         {formatValue(valueOf(card.portal))} through {card.portal.name}
+                      </span>
+                    )}
+                    {card.rotating && (
+                      <span className="block text-sm text-muted">
+                        {formatValue(valueOf(card.rotating))} once this quarter is activated
                       </span>
                     )}
                   </span>

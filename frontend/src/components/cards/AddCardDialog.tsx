@@ -31,7 +31,7 @@ export default function AddCardDialog({ onClose }: { onClose: () => void }) {
         value={text}
         onChange={(event) => setText(event.target.value)}
       />
-      <div className="-mx-3 mt-4 h-[26rem] overflow-y-auto">
+      <div className="-mx-3 mt-4 h-[26rem] modal-scroll">
         {error && <LoadError message={error} onRetry={retry} />}
         {catalog && matches.length === 0 && (
           <p className="p-6 text-center text-muted">No card matches “{text}”.</p>

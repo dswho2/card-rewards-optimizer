@@ -14,6 +14,12 @@ function matchesMerchant(description, merchant) {
   return new RegExp(`(?<![a-z0-9])${escaped}${end}`).test(description);
 }
 
+const NARROWER = {
+  Travel: ['Flights', 'Hotels', 'Transit'],
+  Entertainment: ['Streaming'],
+  Healthcare: ['Drugstores'],
+};
+
 class CategoryService {
   constructor() {
     this.cache = new Map(); // In-memory cache for frequent descriptions
@@ -29,12 +35,27 @@ class CategoryService {
     }
   }
 
+  async categorize(description, detectionMethod = null) {
+    return this.narrow(await this.detect(description, detectionMethod), description);
+  }
+
+  /**
+   * The semantic index and AI may answer with a broad category. Use the narrower one when
+   * the words in the purchase make it clear, so "Hilton" is a hotel and not just travel.
+   */
+  narrow(result, description) {
+    const narrower = NARROWER[result.category];
+    if (!narrower || typeof description !== 'string') return result;
+    const { category } = this.enhancedKeywordMatch(description);
+    return narrower.includes(category) ? { ...result, category } : result;
+  }
+
   /**
    * Main categorization method - tries multiple approaches
    * @param {string} description - The purchase description to categorize
    * @param {string} detectionMethod - Optional specific method to use ('keyword', 'semantic', 'openai')
    */
-  async categorize(description, detectionMethod = null) {
+  async detect(description, detectionMethod = null) {
     const startTime = Date.now();
     console.log(`[CATEGORIZATION] Starting categorization for: "${description}"${detectionMethod ? ` with method: ${detectionMethod}` : ''}`);
 
@@ -211,7 +232,8 @@ class CategoryService {
    * Enhanced keyword matching with contextual analysis and weighted scoring
    */
   enhancedKeywordMatch(description) {
-    const cleanDesc = description.toLowerCase().trim();
+    // One word, so a food order doesn't also match the ride service
+    const cleanDesc = description.toLowerCase().trim().replace(/\buber eats\b/g, 'ubereats');
 
     // 1. Collect all merchant and keyword matches with contextual scoring
     const allMatches = {};
@@ -370,10 +392,10 @@ class CategoryService {
       'purchasing': ['Online', 'Grocery'],
       'buying': ['Online', 'Grocery', 'Gas'],
       'ordering': ['Dining', 'Online'],
-      'booking': ['Travel'],
+      'booking': ['Travel', 'Flights', 'Hotels'],
       'paying for': ['Gas', 'Transit', 'Utilities'],
       'shopping': ['Grocery', 'Online'],
-      'subscription': ['Entertainment', 'Online'],
+      'subscription': ['Streaming', 'Entertainment', 'Online'],
       'fee': ['Entertainment', 'Online', 'Utilities']
     };
 
