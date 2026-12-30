@@ -27,13 +27,12 @@ function CentsInput({ label, settingKey, value, defaultValue }: CentsInputProps)
   const [draft, setDraft] = useState<string | null>(null);
   const changed = value !== defaultValue;
 
-  const save = () => {
-    if (draft === null) return;
-    const cents = Number(draft);
-    if (draft.trim() && cents >= 0 && cents <= MAX_CENTS) {
+  const change = (text: string) => {
+    setDraft(text);
+    const cents = Number(text);
+    if (text.trim() && cents >= 0 && cents <= MAX_CENTS) {
       setValue(settingKey, cents === defaultValue ? null : cents);
     }
-    setDraft(null);
   };
 
   return (
@@ -42,7 +41,10 @@ function CentsInput({ label, settingKey, value, defaultValue }: CentsInputProps)
       {changed && (
         <button
           type="button"
-          onClick={() => setValue(settingKey, null)}
+          onClick={() => {
+            setDraft(null);
+            setValue(settingKey, null);
+          }}
           aria-label={`Reset ${label} to ${formatCents(defaultValue)}`}
           title={`Default is ${formatCents(defaultValue)}`}
           className="grid size-11 place-items-center rounded-full text-muted transition hover:-rotate-45 hover:text-foreground"
@@ -56,9 +58,8 @@ function CentsInput({ label, settingKey, value, defaultValue }: CentsInputProps)
           inputMode="decimal"
           className={`w-full min-w-0 bg-transparent text-right outline-none ${changed ? 'font-semibold text-highlight' : ''}`}
           value={draft ?? String(value)}
-          onChange={(event) => setDraft(event.target.value)}
-          onBlur={save}
-          onKeyDown={(event) => event.key === 'Enter' && save()}
+          onChange={(event) => change(event.target.value)}
+          onBlur={() => setDraft(null)}
         />
         <span aria-hidden className="ml-1 text-muted">¢</span>
       </span>

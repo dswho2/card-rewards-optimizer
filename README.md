@@ -426,7 +426,7 @@ cd backend && node -e "
 cd backend && npx tsc --noEmit --strict
 
 # Frontend type checking with Next.js
-cd frontend && npm run type-check
+cd frontend && npx tsc --noEmit
 
 # ESLint with specific rules for no 'any' types
 npx eslint --ext .ts,.tsx . --rule "@typescript-eslint/no-explicit-any: error"
@@ -510,18 +510,27 @@ SELECT category, rate FROM user_best_rates;
 
 ## 🛠️ **Development Commands**
 
+Try the whole app without a database or any API keys. The API starts with every card
+loaded into memory, and forgets accounts when it stops:
+
 ```bash
-# Backend development
-cd backend && node index.js  # Port 4000
-
-# Frontend development
-cd frontend && npm run dev   # Port 3000
-
-# Database operations
-psql $DATABASE_URL < backend/scripts/schema.sql
-psql $DATABASE_URL -c "SELECT COUNT(*) FROM cards;"
-
-# Type checking
-cd backend && npx tsc --noEmit
-cd frontend && npm run type-check
+cd backend && npm install && npm run dev:local   # http://localhost:4000
+cd frontend && npm install && npm run dev        # http://localhost:3000
 ```
+
+With your own database, copy `backend/.env.example` to `backend/.env` and
+`frontend/.env.example` to `frontend/.env.local`, then use `node index.js` for the API.
+
+```bash
+# Checks
+cd backend && npm test
+cd frontend && npx tsc --noEmit && npm run lint && npm run build
+```
+
+## 💱 **What points are worth**
+
+Cards are ranked by the percent you get back: points per dollar times cents per point.
+Each program has a default value in `backend/services/pointPrograms.js`, along with its
+cash, travel and transfer options. People can change them on the Points page, and the
+choices are kept in their browser. Rates that need a bank's travel portal are shown
+separately and never decide the ranking.
