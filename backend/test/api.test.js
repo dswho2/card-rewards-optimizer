@@ -1,0 +1,116 @@
+const { test, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+const { pool, setup } = require('./support/localDb');
+const request = require('supertest');
+const app = require('../index');
+
+const password = 'correct horse';
+const auth = (token) => ({ Authorization: `Bearer ${token}` });
+let cards;
+
+const signUp = async (username) =>
+  (await request(app).post('/api/signup').send({ username, password })).body.token;
+const save = (token, name) =>
+  request(app).post('/api/user-cards').set(auth(token)).send({ card_id: cards.find((c) => c.name === name).id });
+const owned = async (token) => (await request(app).get('/api/user-cards').set(auth(token))).body.cards;
+
+before(async () => {
+  await setup();
+  cards = (await request(app).get('/api/cards')).body.cards;
+});
+after(() => pool.end());
+
+test('sign up signs you in; bad credentials are refused', async () => {
+  const signup = await request(app).post('/api/signup').send({ username: 'ann', password });
+  assert.equal(signup.status, 201);
+  assert.ok(signup.body.token);
+
+  const post = (path, body) => request(app).post(path).send(body);
+  assert.equal((await post('/api/signup', { username: 'ann', password })).status, 409);
+  assert.equal((await post('/api/signup', { username: 'bob', password: 'short' })).status, 400);
+  assert.equal((await post('/api/login', { username: 'ann', password })).status, 200);
+  assert.equal((await post('/api/login', { username: 'ann', password: 'wrong' })).status, 401);
+  assert.equal((await post('/api/login', { username: { a: 1 }, password })).status, 400);
+});
+
+test('expired or missing tokens get 401', async () => {
+  assert.equal((await request(app).get('/api/user-cards')).status, 401);
+  assert.equal((await request(app).get('/api/user-cards').set(auth('nonsense'))).status, 401);
+});
+
+test('cards can be added once, reordered and removed', async () => {
+  const token = await signUp('cara');
+  const names = cards.slice(0, 3).map((c) => c.name);
+  for (const name of names) assert.equal((await save(token, name)).status, 200);
+  assert.equal((await save(token, names[0])).status, 409);
+  assert.deepEqual((await owned(token)).map((c) => c.name), names);
+
+  const reversed = (await owned(token)).reverse().map((c, position) => ({ cardId: c.id, position }));
+  const reorder = await request(app).put('/api/user-cards/reorder').set(auth(token)).send({ cardOrders: reversed });
+  assert.equal(reorder.status, 200);
+  assert.deepEqual((await owned(token)).map((c) => c.name), [...names].reverse());
+
+  const remove = () => request(app).delete(`/api/user-cards/${reversed[0].cardId}`).set(auth(token));
+  assert.equal((await remove()).status, 200);
+  assert.equal((await remove()).status, 404);
+  assert.deepEqual((await owned(token)).map((c) => c.position), [0, 1]);
+});
+
+test('unknown cards and malformed requests are rejected', async () => {
+  const token = await signUp('dee');
+  const add = (card_id) => request(app).post('/api/user-cards').set(auth(token)).send({ card_id });
+  assert.equal((await add('nope')).status, 400);
+  assert.equal((await add('00000000-0000-4000-8000-000000000000')).status, 404);
+  const broken = await request(app).post('/api/login').set('Content-Type', 'application/json').send('{oops');
+  assert.equal(broken.status, 400);
+});
+
+test('recommendations use the signed-in user, not a userId in the body', async () => {
+  const token = await signUp('eve');
+  await save(token, 'Chase Sapphire Preferred');
+  const userId = JSON.parse(Buffer.from(token.split('.')[1], 'base64url')).id;
+  const recommend = (headers = {}) =>
+    request(app).post('/api/recommend-card').set(headers).send({ description: 'dinner', amount: 50, userId });
+
+  const mine = (await recommend(auth(token))).body;
+  assert.deepEqual(mine.recommendations.map((r) => r.cardName), ['Chase Sapphire Preferred']);
+  assert.equal(mine.category, 'Dining');
+  assert.equal(typeof mine.metadata.processingTime, 'number');
+
+  const stranger = (await recommend({ Authorization: 'Bearer null' })).body;
+  assert.ok(stranger.metadata.cardsAnalyzed > 1, 'signed-out requests get sample cards');
+});
+
+test('negative amounts are refused', async () => {
+  const res = await request(app).post('/api/recommend-card').send({ description: 'dinner', amount: -5 });
+  assert.equal(res.status, 400);
+});
+
+test('card search filters combine', async () => {
+  const search = async (query) => (await request(app).get('/api/cards').query(query)).body.cards;
+  assert.equal(cards.length, 51);
+  const found = await search({ reward_category: 'Dining', min_multiplier: 3, annual_fee: '0' });
+  assert.ok(found.length > 0 && found.length < cards.length);
+  for (const card of found) {
+    assert.equal(card.annual_fee, 0);
+    assert.ok(card.rewards.some((r) => r.category === 'Dining' && r.multiplier >= 3));
+  }
+});
+
+test('portfolio analysis finds gaps and skips owned cards', async () => {
+  const token = await signUp('fay');
+  await save(token, 'Chase Sapphire Preferred');
+  const analyze = (body) => request(app).post('/api/cards/analyze-portfolio').set(auth(token)).send(body);
+
+  const auto = (await analyze({ mode: 'auto' })).body;
+  assert.ok(auto.gaps.length > 0);
+  assert.equal(auto.summary.totalGaps, auto.gaps.length);
+  for (const gap of auto.gaps) {
+    assert.ok(gap.recommendations.length > 0);
+    assert.ok(gap.recommendations.every((r) => r.cardName !== 'Chase Sapphire Preferred' && r.newRate > r.currentRate));
+  }
+
+  const dining = (await analyze({ mode: 'category', category: 'Dining' })).body;
+  assert.equal(dining.userCurrentCards[0].cardName, 'Chase Sapphire Preferred');
+  assert.equal((await analyze({ mode: 'category' })).status, 400);
+});

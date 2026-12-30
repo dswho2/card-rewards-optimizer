@@ -6,6 +6,14 @@ const {
 
 const PineconeSemanticService = require('./pineconeSemanticService');
 
+// Merchant names must start a word, and short ones ("BART", "BP") must match a whole
+// word, so "bartender" is not a transit system.
+function matchesMerchant(description, merchant) {
+  const escaped = merchant.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const end = merchant.length <= 4 ? '(?![a-z0-9])' : '';
+  return new RegExp(`(?<![a-z0-9])${escaped}${end}`).test(description);
+}
+
 class CategoryService {
   constructor() {
     this.cache = new Map(); // In-memory cache for frequent descriptions
@@ -40,7 +48,7 @@ class CategoryService {
     if (!detectionMethod && this.cache.has(cacheKey)) {
       const cached = this.cache.get(cacheKey);
       console.log(`[CATEGORIZATION] Cache hit: ${cached.category} (${cached.confidence}) - Duration: ${Date.now() - startTime}ms`);
-      return { ...cached, source: 'cache' };
+      return { ...cached, cached: true };
     }
 
     // If specific detection method is requested, use only that method
@@ -212,7 +220,7 @@ class CategoryService {
     for (const [pattern, category] of Object.entries(MERCHANT_PATTERNS)) {
       const lowerPattern = pattern.toLowerCase();
 
-      if (cleanDesc.includes(lowerPattern)) {
+      if (matchesMerchant(cleanDesc, lowerPattern)) {
         // Special handling for ambiguous terms
         if (lowerPattern === 'subway') {
           // If it mentions fare, it's transit; otherwise it's the restaurant
@@ -381,7 +389,7 @@ class CategoryService {
 
     // Action word context analysis
     for (const [action, relevantCategories] of Object.entries(actionWords)) {
-      if (description.includes(action)) {
+      if (new RegExp(`\\b${action}\\b`).test(description)) {
         if (relevantCategories.includes(category)) {
           score += 1.0; // Very strong positive signal for action alignment
         } else {
@@ -434,7 +442,9 @@ class CategoryService {
     this.cache.set(key, {
       category: result.category,
       confidence: result.confidence,
-      reasoning: result.reasoning
+      source: result.source,
+      reasoning: result.reasoning,
+      details: result.details
     });
   }
 
