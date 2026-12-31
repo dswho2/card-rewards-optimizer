@@ -15,6 +15,7 @@ import type { Card } from '@/types';
 import type { Handles } from './handles';
 import Lights, { lightsRowAt } from './Lights';
 import { buildRows, layoutFor, scaleTop, type Column, type MapRow, type Pointed } from './layout';
+import { stageFor, stageRowAt } from './stage';
 import { useColumnDrag } from './useColumnDrag';
 
 // Loaded only when chosen, since it brings a 3D engine with it
@@ -38,7 +39,6 @@ export default function RewardMap({ cards, picks, onReorder }: RewardMapProps) {
   const view = usePreferences((s) => s.rewardView);
   const setView = usePreferences((s) => s.setRewardView);
   const frameRef = useRef<HTMLDivElement>(null);
-  const skylineRowAt = useRef<((x: number, y: number) => number) | null>(null);
   const [available, setAvailable] = useState(0);
   const [hovered, setHovered] = useState<Pointed>(null);
   /** Clicked category. Stays chosen, with cards sorted by it, until clicked again. */
@@ -65,9 +65,14 @@ export default function RewardMap({ cards, picks, onReorder }: RewardMapProps) {
   }, [cards, sortRow]);
 
   const layout = layoutFor(available, cards.length, rows.length);
+  const flat = view === 'lights';
+  const stage = useMemo(
+    () => stageFor(available, layout.height, cards.length, rows.length),
+    [available, layout.height, cards.length, rows.length]
+  );
   const { drag, onPointerDown, onKeyDown, wasDrag } = useColumnDrag({
     order,
-    step: layout.columnWidth,
+    step: flat ? layout.columnWidth : stage.step,
     scroller: frameRef,
     onReorder: (ids) => {
       setSortedBy(null);
@@ -81,7 +86,6 @@ export default function RewardMap({ cards, picks, onReorder }: RewardMapProps) {
     dragged: drag?.id === card.id,
   })).sort((a, b) => a.card.id.localeCompare(b.card.id));
 
-  const flat = view === 'lights';
   const pointed: Pointed = drag ? { cardId: drag.id } : hovered ?? (sortRow ? { category: sortRow.category } : null);
   const activeRow = rows.find((row) => pointed && 'category' in pointed && row.category === pointed.category);
   const activeCard = pointed && 'cardId' in pointed ? pointed.cardId : null;
@@ -91,6 +95,7 @@ export default function RewardMap({ cards, picks, onReorder }: RewardMapProps) {
     setHovered(category && !again ? { category } : null);
   };
 
+  const max = scaleTop(rows);
   const pointAt = (event: React.PointerEvent | React.MouseEvent, tapped = false) => {
     if (drag) return;
     const target = (event.target as Element).closest<HTMLElement>('[data-card], [data-category]');
@@ -99,7 +104,7 @@ export default function RewardMap({ cards, picks, onReorder }: RewardMapProps) {
     const box = event.currentTarget.getBoundingClientRect();
     const x = event.clientX - box.left;
     const y = event.clientY - box.top;
-    const row = flat ? lightsRowAt(y, { rows, layout }) : skylineRowAt.current?.(x, y) ?? -1;
+    const row = flat ? lightsRowAt(y, { rows, layout }) : stageRowAt(x, y, pointed, { columns, rows, max, stage });
     point(rows[row]?.category, tapped);
   };
 
@@ -154,6 +159,7 @@ export default function RewardMap({ cards, picks, onReorder }: RewardMapProps) {
           onBlur={() => setHovered(null)}
           className={cn(
             'absolute flex h-9 -translate-y-1/2 items-center gap-2.5 rounded-xl pl-1 text-left text-[13px] font-medium leading-tight transition-colors duration-200 sm:pl-3 sm:text-base',
+            !flat && 'max-sm:text-xs',
             pointed && !active && 'text-muted'
           )}
           style={place}
@@ -170,7 +176,7 @@ export default function RewardMap({ cards, picks, onReorder }: RewardMapProps) {
       );
     },
   };
-  const map = { columns, rows, layout, pointed, max: scaleTop(rows), ...handles };
+  const map = { columns, rows, layout, pointed, max, ...handles };
 
   return (
     <div className="rounded-3xl border bg-surface p-3 sm:p-6">
@@ -197,11 +203,11 @@ export default function RewardMap({ cards, picks, onReorder }: RewardMapProps) {
         </div>
       </div>
 
-      <div ref={frameRef} className="overflow-x-auto overflow-y-hidden" style={{ minHeight: layout.height }}>
+      <div ref={frameRef} className="overflow-x-auto overflow-y-hidden" style={{ minHeight: flat ? layout.height : stage.height }}>
         {available > 0 && (
           <div
             className={cn('relative', drag && 'cursor-grabbing')}
-            style={{ width: layout.width, height: layout.height }}
+            style={{ width: flat ? layout.width : stage.width, height: flat ? layout.height : stage.height }}
             onPointerMove={(event) => event.pointerType === 'mouse' && pointAt(event)}
             onPointerLeave={(event) => event.pointerType === 'mouse' && setHovered(null)}
             onClick={(event) => {
@@ -209,7 +215,7 @@ export default function RewardMap({ cards, picks, onReorder }: RewardMapProps) {
               if (event.detail > 0) pointAt(event, (event.nativeEvent as PointerEvent).pointerType !== 'mouse');
             }}
           >
-            {flat ? <Lights {...map} /> : <Skyline {...map} rowAtRef={skylineRowAt} />}
+            {flat ? <Lights {...map} /> : <Skyline {...map} stage={stage} />}
           </div>
         )}
       </div>
