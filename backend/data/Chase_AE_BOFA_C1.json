@@ -12,19 +12,29 @@
                 "reward_type": "fixed",
                 "cap": null,
                 "portal_only": true,
-                "start_date": "2025-06-23",
+                "start_date": null,
                 "end_date": null,
-                "notes": "Chase Travel portal bookings only"
+                "notes": "Anything booked through Chase Travel"
             },
             {
-                "category": "Travel",
+                "category": "Flights",
                 "multiplier": 4,
                 "reward_type": "fixed",
                 "cap": null,
                 "portal_only": false,
-                "start_date": "2025-06-23",
+                "start_date": null,
                 "end_date": null,
-                "notes": "Flights and hotels booked directly"
+                "notes": "Flights booked directly with the airline"
+            },
+            {
+                "category": "Hotels",
+                "multiplier": 4,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Hotels booked directly"
             },
             {
                 "category": "Dining",
@@ -34,7 +44,17 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "Restaurants, takeout, delivery"
+                "notes": "Dining worldwide"
+            },
+            {
+                "category": "Lyft",
+                "multiplier": 5,
+                "reward_type": "partner",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": "2027-09-30",
+                "notes": "Lyft rides through September 30, 2027"
             },
             {
                 "category": "All",
@@ -44,7 +64,7 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "All other purchases"
+                "notes": "1x on everything else"
             }
         ]
     },
@@ -63,17 +83,7 @@
                 "portal_only": true,
                 "start_date": null,
                 "end_date": null,
-                "notes": "Travel purchases through Chase Travel portal"
-            },
-            {
-                "category": "Travel",
-                "multiplier": 2,
-                "reward_type": "fixed",
-                "cap": null,
-                "portal_only": false,
-                "start_date": null,
-                "end_date": null,
-                "notes": "Other travel purchases not via Chase portal"
+                "notes": "Anything booked through Chase Travel"
             },
             {
                 "category": "Dining",
@@ -83,7 +93,67 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "Dining (restaurants, takeout, delivery)"
+                "notes": "Dining"
+            },
+            {
+                "category": "Gas",
+                "multiplier": 3,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Gas stations and EV charging"
+            },
+            {
+                "category": "Streaming",
+                "multiplier": 3,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Top streaming services"
+            },
+            {
+                "category": "Online groceries",
+                "multiplier": 3,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Online grocery orders, exclusions apply"
+            },
+            {
+                "category": "Vacation rentals",
+                "multiplier": 3,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Vacation homes at top brands"
+            },
+            {
+                "category": "Lyft",
+                "multiplier": 5,
+                "reward_type": "partner",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": "2027-09-30",
+                "notes": "Lyft rides through September 30, 2027"
+            },
+            {
+                "category": "Travel",
+                "multiplier": 2,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "All other travel"
             },
             {
                 "category": "All",
@@ -93,7 +163,7 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "All other eligible purchases"
+                "notes": "1x on everything else"
             }
         ]
     },
@@ -112,7 +182,7 @@
                 "portal_only": true,
                 "start_date": null,
                 "end_date": null,
-                "notes": "5% on travel purchased through Chase Travel portal"
+                "notes": "Anything booked through Chase Travel"
             },
             {
                 "category": "Dining",
@@ -122,7 +192,17 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "3% on dining (in‑person or delivery)"
+                "notes": "Restaurants, takeout and eligible delivery"
+            },
+            {
+                "category": "Drugstores",
+                "multiplier": 3,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Drugstores"
             },
             {
                 "category": "All",
@@ -132,7 +212,7 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "1.5% on all other purchases"
+                "notes": "1.5x on everything else"
             }
         ]
     },
@@ -144,14 +224,74 @@
         "image_url": "https://creditcards.chase.com/content/dam/public/cc-blue/images/freedom-flex-card.png",
         "rewards": [
             {
-                "category": "Online",
+                "category": "Grocery",
                 "multiplier": 5,
                 "reward_type": "rotating",
                 "cap": 1500,
                 "portal_only": false,
-                "start_date": null,
-                "end_date": null,
-                "notes": "5% rotating quarterly categories (caps apply)"
+                "start_date": "2026-10-01",
+                "end_date": "2026-12-31",
+                "notes": "Quarterly category, first $1,500 combined. Activate by December 14, 2026. Not Walmart or Target"
+            },
+            {
+                "category": "Dining",
+                "multiplier": 7,
+                "reward_type": "rotating",
+                "cap": 1500,
+                "portal_only": false,
+                "start_date": "2026-10-01",
+                "end_date": "2026-12-31",
+                "notes": "Quarterly category, first $1,500 combined. Activate by December 14, 2026. Includes the usual 3% on dining"
+            },
+            {
+                "category": "Grocery",
+                "multiplier": 5,
+                "reward_type": "rotating",
+                "cap": 1500,
+                "portal_only": false,
+                "start_date": "2027-01-01",
+                "end_date": "2027-03-31",
+                "notes": "Quarterly category, first $1,500 combined. Activate by March 14, 2027. Not Walmart or Target"
+            },
+            {
+                "category": "Streaming",
+                "multiplier": 5,
+                "reward_type": "rotating",
+                "cap": 1500,
+                "portal_only": false,
+                "start_date": "2027-01-01",
+                "end_date": "2027-03-31",
+                "notes": "Quarterly category, first $1,500 combined. Activate by March 14, 2027"
+            },
+            {
+                "category": "Gas",
+                "multiplier": 5,
+                "reward_type": "rotating",
+                "cap": 1500,
+                "portal_only": false,
+                "start_date": "2027-04-01",
+                "end_date": "2027-06-30",
+                "notes": "Quarterly category, first $1,500 combined. Activation opens March 15, 2027"
+            },
+            {
+                "category": "Transit",
+                "multiplier": 5,
+                "reward_type": "rotating",
+                "cap": 1500,
+                "portal_only": false,
+                "start_date": "2027-04-01",
+                "end_date": "2027-06-30",
+                "notes": "Quarterly category, first $1,500 combined. Activation opens March 15, 2027"
+            },
+            {
+                "category": "Entertainment",
+                "multiplier": 5,
+                "reward_type": "rotating",
+                "cap": 1500,
+                "portal_only": false,
+                "start_date": "2027-04-01",
+                "end_date": "2027-06-30",
+                "notes": "Quarterly category, first $1,500 combined. Activation opens March 15, 2027. Live entertainment"
             },
             {
                 "category": "Travel",
@@ -161,7 +301,7 @@
                 "portal_only": true,
                 "start_date": null,
                 "end_date": null,
-                "notes": "5% on travel through Chase Travel"
+                "notes": "Anything booked through Chase Travel"
             },
             {
                 "category": "Dining",
@@ -171,7 +311,17 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "3% on dining"
+                "notes": "Restaurants, takeout and eligible delivery"
+            },
+            {
+                "category": "Drugstores",
+                "multiplier": 3,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Drugstores"
             },
             {
                 "category": "All",
@@ -181,7 +331,7 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "1% on all other purchases"
+                "notes": "1x on everything else"
             }
         ]
     },
@@ -220,24 +370,24 @@
         "image_url": "https://creditcards.chase.com/content/dam/public/cc-united/explorer-card.png",
         "rewards": [
             {
-                "category": "Travel",
+                "category": "United",
+                "multiplier": 3,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "United purchases"
+            },
+            {
+                "category": "Hotels",
                 "multiplier": 2,
                 "reward_type": "fixed",
                 "cap": null,
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "2% cash back on travel"
-            },
-            {
-                "category": "Airlines",
-                "multiplier": 5,
-                "reward_type": "fixed",
-                "cap": null,
-                "portal_only": false,
-                "start_date": null,
-                "end_date": null,
-                "notes": "5× miles on hotel stays via United booking"
+                "notes": "Hotels booked directly"
             },
             {
                 "category": "Dining",
@@ -247,7 +397,17 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "2% cash back on dining"
+                "notes": "Dining and eligible delivery"
+            },
+            {
+                "category": "All",
+                "multiplier": 1,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "1x on everything else"
             }
         ]
     },
@@ -259,34 +419,54 @@
         "image_url": "https://creditcards.chase.com/content/dam/public/cc-united/quest-card.png",
         "rewards": [
             {
-                "category": "Airlines",
-                "multiplier": 8,
+                "category": "United",
+                "multiplier": 4,
                 "reward_type": "fixed",
                 "cap": null,
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "8× miles on United flights"
+                "notes": "United purchases"
             },
             {
-                "category": "Airlines",
-                "multiplier": 5,
+                "category": "Travel",
+                "multiplier": 2,
                 "reward_type": "fixed",
                 "cap": null,
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "5× miles on hotel bookings via United partner"
+                "notes": "All other travel, including transit"
+            },
+            {
+                "category": "Dining",
+                "multiplier": 2,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Dining and eligible delivery"
+            },
+            {
+                "category": "Streaming",
+                "multiplier": 2,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Select streaming services"
             },
             {
                 "category": "All",
-                "multiplier": 3,
+                "multiplier": 1,
                 "reward_type": "fixed",
                 "cap": null,
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "3× miles on other United purchases"
+                "notes": "1x on everything else"
             }
         ]
     },
@@ -298,14 +478,14 @@
         "image_url": "https://creditcards.chase.com/content/dam/public/cc-united/gateway-card.png",
         "rewards": [
             {
-                "category": "Airlines",
+                "category": "United",
                 "multiplier": 2,
                 "reward_type": "fixed",
                 "cap": null,
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "2× miles on United purchases"
+                "notes": "United purchases"
             },
             {
                 "category": "Gas",
@@ -315,7 +495,7 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "2× miles at gas stations"
+                "notes": "Gas stations"
             },
             {
                 "category": "Transit",
@@ -325,7 +505,7 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "2× miles on local transit & commuting"
+                "notes": "Local transit and rideshare"
             },
             {
                 "category": "All",
@@ -335,7 +515,7 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "1× mile on all other purchases"
+                "notes": "1x on everything else"
             }
         ]
     },
@@ -347,14 +527,14 @@
         "image_url": "https://creditcards.chase.com/content/dam/public/cc-united/club-card.png",
         "rewards": [
             {
-                "category": "Airlines",
-                "multiplier": 4,
+                "category": "United",
+                "multiplier": 5,
                 "reward_type": "fixed",
                 "cap": null,
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "4× miles on United purchases"
+                "notes": "United purchases"
             },
             {
                 "category": "Travel",
@@ -364,7 +544,7 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "2% cash back on travel"
+                "notes": "All other travel, including transit"
             },
             {
                 "category": "Dining",
@@ -374,7 +554,7 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "2× miles on dining"
+                "notes": "Dining and eligible delivery"
             },
             {
                 "category": "All",
@@ -384,17 +564,7 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "1× mile on all other purchases"
-            },
-            {
-                "category": "Transit",
-                "multiplier": 2,
-                "reward_type": "fixed",
-                "cap": null,
-                "portal_only": false,
-                "start_date": null,
-                "end_date": null,
-                "notes": "2% cash back on transit"
+                "notes": "1x on everything else"
             }
         ]
     },
@@ -406,14 +576,14 @@
         "image_url": "https://creditcards.chase.com/content/dam/public/cc-southwest/plus-card.png",
         "rewards": [
             {
-                "category": "Airlines",
+                "category": "Southwest",
                 "multiplier": 2,
                 "reward_type": "fixed",
                 "cap": null,
                 "portal_only": false,
                 "start_date": null,
-                "end_date": "2025-12-31",
-                "notes": "2× points on Southwest Airlines purchases"
+                "end_date": null,
+                "notes": "Southwest purchases"
             },
             {
                 "category": "Gas",
@@ -422,8 +592,18 @@
                 "cap": 5000,
                 "portal_only": false,
                 "start_date": null,
-                "end_date": "2025-12-31",
-                "notes": "2% cash back on gas"
+                "end_date": null,
+                "notes": "First $5,000 a year combined with groceries"
+            },
+            {
+                "category": "Grocery",
+                "multiplier": 2,
+                "reward_type": "fixed",
+                "cap": 5000,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "First $5,000 a year combined with gas"
             },
             {
                 "category": "All",
@@ -433,17 +613,7 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "1× on all other purchases"
-            },
-            {
-                "category": "Grocery",
-                "multiplier": 2,
-                "reward_type": "fixed",
-                "cap": 5000,
-                "portal_only": false,
-                "start_date": null,
-                "end_date": "2025-12-31",
-                "notes": "2% cash back on grocery"
+                "notes": "1x on everything else"
             }
         ]
     },
@@ -455,14 +625,14 @@
         "image_url": "https://creditcards.chase.com/content/dam/public/cc-southwest/priority-card.png",
         "rewards": [
             {
-                "category": "Airlines",
+                "category": "Southwest",
                 "multiplier": 4,
                 "reward_type": "fixed",
                 "cap": null,
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "4× points on Southwest Airlines purchases"
+                "notes": "Southwest purchases"
             },
             {
                 "category": "Gas",
@@ -472,7 +642,7 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "2× on gas stations"
+                "notes": "Gas stations"
             },
             {
                 "category": "Dining",
@@ -482,7 +652,7 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "2× on restaurants"
+                "notes": "Restaurants"
             },
             {
                 "category": "All",
@@ -492,7 +662,7 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "1× on all other purchases"
+                "notes": "1x on everything else"
             }
         ]
     },
@@ -504,44 +674,14 @@
         "image_url": "https://creditcards.chase.com/content/dam/public/cc-southwest/premier-card.png",
         "rewards": [
             {
-                "category": "Airlines",
+                "category": "Southwest",
                 "multiplier": 3,
                 "reward_type": "fixed",
                 "cap": null,
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "3× points on Southwest Airlines purchases"
-            },
-            {
-                "category": "Gas",
-                "multiplier": 2,
-                "reward_type": "fixed",
-                "cap": 8000,
-                "portal_only": false,
-                "start_date": null,
-                "end_date": null,
-                "notes": "2% cash back on gas"
-            },
-            {
-                "category": "Dining",
-                "multiplier": 2,
-                "reward_type": "fixed",
-                "cap": 8000,
-                "portal_only": false,
-                "start_date": null,
-                "end_date": null,
-                "notes": "2% cash back on dining"
-            },
-            {
-                "category": "All",
-                "multiplier": 1,
-                "reward_type": "fixed",
-                "cap": null,
-                "portal_only": false,
-                "start_date": null,
-                "end_date": null,
-                "notes": "1× on all other purchases"
+                "notes": "Southwest purchases"
             },
             {
                 "category": "Grocery",
@@ -551,7 +691,27 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "2% cash back on grocery"
+                "notes": "First $8,000 a year combined with restaurants"
+            },
+            {
+                "category": "Dining",
+                "multiplier": 2,
+                "reward_type": "fixed",
+                "cap": 8000,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "First $8,000 a year combined with groceries"
+            },
+            {
+                "category": "All",
+                "multiplier": 1,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "1x on everything else"
             }
         ]
     },
@@ -563,6 +723,66 @@
         "image_url": "https://www.amazon.com/amazonvisa/image.png",
         "rewards": [
             {
+                "category": "Amazon",
+                "multiplier": 5,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Amazon and Prime Video, with a Prime membership"
+            },
+            {
+                "category": "Whole Foods",
+                "multiplier": 5,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Whole Foods Market, with a Prime membership"
+            },
+            {
+                "category": "Travel",
+                "multiplier": 5,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": true,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Anything booked through Chase Travel"
+            },
+            {
+                "category": "Gas",
+                "multiplier": 2,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Gas stations"
+            },
+            {
+                "category": "Dining",
+                "multiplier": 2,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Restaurants"
+            },
+            {
+                "category": "Transit",
+                "multiplier": 2,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Local transit and rideshare"
+            },
+            {
                 "category": "All",
                 "multiplier": 1,
                 "reward_type": "fixed",
@@ -570,7 +790,7 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "1% on all other purchases"
+                "notes": "1x on everything else"
             }
         ]
     },
@@ -582,6 +802,26 @@
         "image_url": "https://creditcards.chase.com/content/dam/public/cc-hyatt/world-of-hyatt-card.png",
         "rewards": [
             {
+                "category": "Hyatt",
+                "multiplier": 4,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Hyatt hotels and resorts"
+            },
+            {
+                "category": "Flights",
+                "multiplier": 2,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Flights booked directly with the airline"
+            },
+            {
                 "category": "Dining",
                 "multiplier": 2,
                 "reward_type": "fixed",
@@ -589,17 +829,7 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "2% cash back on dining"
-            },
-            {
-                "category": "Travel",
-                "multiplier": 2,
-                "reward_type": "fixed",
-                "cap": null,
-                "portal_only": false,
-                "start_date": null,
-                "end_date": null,
-                "notes": "2% cash back on travel"
+                "notes": "Restaurants"
             },
             {
                 "category": "Transit",
@@ -609,7 +839,7 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "2% cash back on transit"
+                "notes": "Local transit and rideshare"
             },
             {
                 "category": "All",
@@ -619,7 +849,7 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "1× on all other purchases"
+                "notes": "1x on everything else"
             }
         ]
     },
@@ -631,14 +861,14 @@
         "image_url": "https://creditcards.chase.com/content/dam/public/cc-marriott/boundless-card.png",
         "rewards": [
             {
-                "category": "Hotels",
+                "category": "Marriott",
                 "multiplier": 6,
                 "reward_type": "fixed",
                 "cap": null,
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "6× points at Marriott hotels"
+                "notes": "Marriott Bonvoy hotels"
             },
             {
                 "category": "Gas",
@@ -648,7 +878,7 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "3% cash back on gas"
+                "notes": "First $6,000 a year across groceries, gas and dining"
             },
             {
                 "category": "Dining",
@@ -658,17 +888,7 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "3% cash back on dining"
-            },
-            {
-                "category": "All",
-                "multiplier": 2,
-                "reward_type": "fixed",
-                "cap": null,
-                "portal_only": false,
-                "start_date": null,
-                "end_date": null,
-                "notes": "2× on all other purchases"
+                "notes": "First $6,000 a year across groceries, gas and dining"
             },
             {
                 "category": "Grocery",
@@ -678,7 +898,17 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "3% cash back on grocery"
+                "notes": "First $6,000 a year across groceries, gas and dining"
+            },
+            {
+                "category": "All",
+                "multiplier": 2,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "2x on everything else"
             }
         ]
     },
@@ -690,34 +920,34 @@
         "image_url": "https://creditcards.chase.com/content/dam/public/cc-marriott/bountiful-card.png",
         "rewards": [
             {
-                "category": "Hotels",
-                "multiplier": 17,
+                "category": "Marriott",
+                "multiplier": 6,
                 "reward_type": "fixed",
                 "cap": null,
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "Up to 17× points at Marriott hotels"
-            },
-            {
-                "category": "Gas",
-                "multiplier": 3,
-                "reward_type": "fixed",
-                "cap": null,
-                "portal_only": false,
-                "start_date": null,
-                "end_date": null,
-                "notes": "3% cash back on gas"
+                "notes": "Marriott Bonvoy hotels"
             },
             {
                 "category": "Dining",
-                "multiplier": 3,
+                "multiplier": 4,
                 "reward_type": "fixed",
-                "cap": null,
+                "cap": 15000,
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "3% cash back on dining"
+                "notes": "First $15,000 a year across groceries and dining"
+            },
+            {
+                "category": "Grocery",
+                "multiplier": 4,
+                "reward_type": "fixed",
+                "cap": 15000,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "First $15,000 a year across groceries and dining"
             },
             {
                 "category": "All",
@@ -727,17 +957,7 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "2× on all other purchases"
-            },
-            {
-                "category": "Grocery",
-                "multiplier": 3,
-                "reward_type": "fixed",
-                "cap": null,
-                "portal_only": false,
-                "start_date": null,
-                "end_date": null,
-                "notes": "3% cash back on grocery"
+                "notes": "2x on everything else"
             }
         ]
     },
@@ -749,44 +969,14 @@
         "image_url": "https://creditcards.chase.com/content/dam/public/cc-marriott/bold-card.png",
         "rewards": [
             {
-                "category": "Hotels",
-                "multiplier": 14,
+                "category": "Marriott",
+                "multiplier": 3,
                 "reward_type": "fixed",
                 "cap": null,
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "Up to 14× points at Marriott hotels"
-            },
-            {
-                "category": "Gas",
-                "multiplier": 2,
-                "reward_type": "fixed",
-                "cap": null,
-                "portal_only": false,
-                "start_date": null,
-                "end_date": null,
-                "notes": "2% cash back on gas"
-            },
-            {
-                "category": "Dining",
-                "multiplier": 2,
-                "reward_type": "fixed",
-                "cap": null,
-                "portal_only": false,
-                "start_date": null,
-                "end_date": null,
-                "notes": "2% cash back on dining"
-            },
-            {
-                "category": "All",
-                "multiplier": 1,
-                "reward_type": "fixed",
-                "cap": null,
-                "portal_only": false,
-                "start_date": null,
-                "end_date": null,
-                "notes": "1× on all other purchases"
+                "notes": "Marriott Bonvoy hotels"
             },
             {
                 "category": "Grocery",
@@ -796,7 +986,57 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "2% cash back on grocery"
+                "notes": "Grocery stores"
+            },
+            {
+                "category": "Rideshare",
+                "multiplier": 2,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Rideshare"
+            },
+            {
+                "category": "DoorDash",
+                "multiplier": 2,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Select food delivery"
+            },
+            {
+                "category": "Uber Eats",
+                "multiplier": 2,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Select food delivery"
+            },
+            {
+                "category": "Streaming",
+                "multiplier": 2,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Select streaming services"
+            },
+            {
+                "category": "All",
+                "multiplier": 1,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "1x on everything else"
             }
         ]
     },
@@ -804,18 +1044,28 @@
         "name": "Disney Premier Visa Card",
         "issuer": "Chase",
         "network": "Visa",
-        "annual_fee": 0,
+        "annual_fee": 49,
         "image_url": "https://creditcards.chase.com/content/dam/public/cc-disney/premier-card.png",
         "rewards": [
             {
-                "category": "Travel",
+                "category": "Disney+",
+                "multiplier": 5,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Paid directly to Disney+, Hulu or ESPN"
+            },
+            {
+                "category": "Disney",
                 "multiplier": 2,
                 "reward_type": "fixed",
                 "cap": null,
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "2% cash back on travel"
+                "notes": "Most US Disney locations"
             },
             {
                 "category": "Gas",
@@ -825,27 +1075,7 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "2% cash back on gas"
-            },
-            {
-                "category": "Dining",
-                "multiplier": 2,
-                "reward_type": "fixed",
-                "cap": null,
-                "portal_only": false,
-                "start_date": null,
-                "end_date": null,
-                "notes": "2% cash back on dining"
-            },
-            {
-                "category": "All",
-                "multiplier": 1,
-                "reward_type": "fixed",
-                "cap": null,
-                "portal_only": false,
-                "start_date": null,
-                "end_date": null,
-                "notes": "1× on all other purchases"
+                "notes": "Gas stations"
             },
             {
                 "category": "Grocery",
@@ -855,7 +1085,27 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "2% cash back on grocery"
+                "notes": "Grocery stores"
+            },
+            {
+                "category": "Dining",
+                "multiplier": 2,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Restaurants"
+            },
+            {
+                "category": "All",
+                "multiplier": 1,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "1x on everything else"
             }
         ]
     },
@@ -867,26 +1117,6 @@
         "image_url": "https://creditcards.chase.com/content/dam/public/cc-disney/visa-card.png",
         "rewards": [
             {
-                "category": "Gas",
-                "multiplier": 1,
-                "reward_type": "fixed",
-                "cap": null,
-                "portal_only": false,
-                "start_date": null,
-                "end_date": null,
-                "notes": "1× Disney dollars on gas, dining, shopping, and at Disney locations"
-            },
-            {
-                "category": "Dining",
-                "multiplier": 1,
-                "reward_type": "fixed",
-                "cap": null,
-                "portal_only": false,
-                "start_date": null,
-                "end_date": null,
-                "notes": "1× Disney dollars at Disney locations, dining, shopping"
-            },
-            {
                 "category": "All",
                 "multiplier": 1,
                 "reward_type": "fixed",
@@ -894,7 +1124,7 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "1× on all purchases outside Disney locations"
+                "notes": "1% on all purchases"
             }
         ]
     },
@@ -906,14 +1136,14 @@
         "image_url": "https://creditcards.chase.com/content/dam/public/cc-instacart/instacart-card.png",
         "rewards": [
             {
-                "category": "Online",
+                "category": "Instacart",
                 "multiplier": 5,
                 "reward_type": "fixed",
                 "cap": 6000,
                 "portal_only": false,
                 "start_date": null,
-                "end_date": "2026-04-29",
-                "notes": "5% on purchases made via Instacart.com or app"
+                "end_date": null,
+                "notes": "First $6,000 a year at Instacart"
             },
             {
                 "category": "Travel",
@@ -923,7 +1153,7 @@
                 "portal_only": true,
                 "start_date": null,
                 "end_date": null,
-                "notes": "5% on travel booked via Chase Travel"
+                "notes": "Anything booked through Chase Travel"
             },
             {
                 "category": "Dining",
@@ -933,7 +1163,7 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "2% cash back on dining"
+                "notes": "Restaurants"
             },
             {
                 "category": "Gas",
@@ -943,17 +1173,7 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "2% cash back on gas"
-            },
-            {
-                "category": "All",
-                "multiplier": 1,
-                "reward_type": "fixed",
-                "cap": null,
-                "portal_only": false,
-                "start_date": null,
-                "end_date": null,
-                "notes": "1% on all other purchases"
+                "notes": "Gas stations"
             },
             {
                 "category": "Streaming",
@@ -963,7 +1183,17 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "2% cash back on streaming"
+                "notes": "Select streaming services"
+            },
+            {
+                "category": "All",
+                "multiplier": 1,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "1x on everything else"
             }
         ]
     },
@@ -975,14 +1205,14 @@
         "image_url": "https://creditcards.chase.com/content/dam/public/cc-doordash/doordash-rewards-card.png",
         "rewards": [
             {
-                "category": "Online",
+                "category": "DoorDash",
                 "multiplier": 4,
                 "reward_type": "fixed",
                 "cap": null,
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "4% on DoorDash and Caviar orders"
+                "notes": "DoorDash and Caviar orders"
             },
             {
                 "category": "Dining",
@@ -992,27 +1222,7 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "3% when purchased directly from restaurants"
-            },
-            {
-                "category": "Gas",
-                "multiplier": 2,
-                "reward_type": "fixed",
-                "cap": null,
-                "portal_only": false,
-                "start_date": null,
-                "end_date": null,
-                "notes": "2% cash back on gas"
-            },
-            {
-                "category": "All",
-                "multiplier": 1,
-                "reward_type": "fixed",
-                "cap": null,
-                "portal_only": false,
-                "start_date": null,
-                "end_date": null,
-                "notes": "1% on all other purchases"
+                "notes": "Bought directly from a restaurant"
             },
             {
                 "category": "Grocery",
@@ -1022,7 +1232,17 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "2% cash back on grocery"
+                "notes": "Grocery stores, online or in person"
+            },
+            {
+                "category": "All",
+                "multiplier": 1,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "1x on everything else"
             }
         ]
     },
@@ -1030,18 +1250,48 @@
         "name": "The Platinum Card",
         "issuer": "American Express",
         "network": "American Express",
-        "annual_fee": 695,
+        "annual_fee": 895,
         "image_url": "https://www.americanexpress.com/content/dam/amex/us/cardimage/platinum-card.png",
         "rewards": [
             {
-                "category": "Travel",
+                "category": "Flights",
                 "multiplier": 5,
                 "reward_type": "fixed",
                 "cap": 500000,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Booked directly with airlines or through Amex Travel, first $500,000 a year"
+            },
+            {
+                "category": "Hotels",
+                "multiplier": 5,
+                "reward_type": "fixed",
+                "cap": null,
                 "portal_only": true,
                 "start_date": null,
                 "end_date": null,
-                "notes": "5× on flights & prepaid hotels booked via AmexTravel"
+                "notes": "Prepaid hotels booked through Amex Travel"
+            },
+            {
+                "category": "Travel",
+                "multiplier": 2,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": true,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Other bookings through Amex Travel"
+            },
+            {
+                "category": "All",
+                "multiplier": 1,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "1x on everything else"
             }
         ]
     },
@@ -1049,7 +1299,7 @@
         "name": "American Express Gold Card",
         "issuer": "American Express",
         "network": "American Express",
-        "annual_fee": 250,
+        "annual_fee": 325,
         "image_url": "https://www.americanexpress.com/content/dam/amex/us/cardimage/gold-card.png",
         "rewards": [
             {
@@ -1060,7 +1310,7 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "4× points at restaurants worldwide"
+                "notes": "Restaurants worldwide, first $50,000 a year"
             },
             {
                 "category": "Grocery",
@@ -1070,7 +1320,37 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "4× points at U.S. supermarkets"
+                "notes": "US supermarkets, first $25,000 a year"
+            },
+            {
+                "category": "Flights",
+                "multiplier": 3,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Booked directly with airlines or through Amex Travel"
+            },
+            {
+                "category": "Hotels",
+                "multiplier": 5,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": true,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Prepaid hotels booked through Amex Travel"
+            },
+            {
+                "category": "Travel",
+                "multiplier": 2,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": true,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Other bookings through Amex Travel"
             },
             {
                 "category": "All",
@@ -1080,7 +1360,7 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "1× on all other purchases"
+                "notes": "1x on everything else"
             }
         ]
     },
@@ -1099,47 +1379,7 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "6% at U.S. supermarkets, up to $6,000/year"
-            },
-            {
-                "category": "Entertainment",
-                "multiplier": 6,
-                "reward_type": "fixed",
-                "cap": null,
-                "portal_only": false,
-                "start_date": null,
-                "end_date": null,
-                "notes": "6% cash back on entertainment"
-            },
-            {
-                "category": "Gas",
-                "multiplier": 3,
-                "reward_type": "fixed",
-                "cap": null,
-                "portal_only": false,
-                "start_date": null,
-                "end_date": null,
-                "notes": "3% on U.S. gas stations and transit"
-            },
-            {
-                "category": "Transit",
-                "multiplier": 3,
-                "reward_type": "fixed",
-                "cap": null,
-                "portal_only": false,
-                "start_date": null,
-                "end_date": null,
-                "notes": "3% on transit purchases"
-            },
-            {
-                "category": "All",
-                "multiplier": 1,
-                "reward_type": "fixed",
-                "cap": null,
-                "portal_only": false,
-                "start_date": null,
-                "end_date": null,
-                "notes": "1% on all other purchases"
+                "notes": "US supermarkets, first $6,000 a year"
             },
             {
                 "category": "Streaming",
@@ -1149,7 +1389,37 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "6% cash back on streaming"
+                "notes": "Select US streaming services"
+            },
+            {
+                "category": "Gas",
+                "multiplier": 3,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "US gas stations"
+            },
+            {
+                "category": "Transit",
+                "multiplier": 3,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Transit, including rideshare, parking and tolls"
+            },
+            {
+                "category": "All",
+                "multiplier": 1,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "1x on everything else"
             }
         ]
     },
@@ -1210,14 +1480,14 @@
         "image_url": "https://www.americanexpress.com/content/dam/amex/us/cardimage/delta-gold-card.png",
         "rewards": [
             {
-                "category": "Travel",
+                "category": "Delta",
                 "multiplier": 2,
                 "reward_type": "fixed",
                 "cap": null,
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "2× miles on Delta purchases"
+                "notes": "Delta purchases"
             },
             {
                 "category": "Dining",
@@ -1227,7 +1497,7 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "2× miles at restaurants"
+                "notes": "Restaurants"
             },
             {
                 "category": "Grocery",
@@ -1237,7 +1507,7 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "2× miles at U.S. supermarkets"
+                "notes": "US supermarkets"
             },
             {
                 "category": "All",
@@ -1247,7 +1517,7 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "1× mile on all other purchases"
+                "notes": "1x on everything else"
             }
         ]
     },
@@ -1255,18 +1525,28 @@
         "name": "Delta SkyMiles Platinum American Express Card",
         "issuer": "American Express",
         "network": "American Express",
-        "annual_fee": 250,
+        "annual_fee": 350,
         "image_url": "https://www.americanexpress.com/content/dam/amex/us/cardimage/delta-platinum-card.png",
         "rewards": [
             {
-                "category": "Travel",
+                "category": "Delta",
                 "multiplier": 3,
                 "reward_type": "fixed",
                 "cap": null,
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "3× miles on Delta and hotel purchases"
+                "notes": "Delta purchases"
+            },
+            {
+                "category": "Hotels",
+                "multiplier": 3,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Hotels booked directly"
             },
             {
                 "category": "Dining",
@@ -1276,7 +1556,7 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "2× miles at U.S. restaurants and supermarkets"
+                "notes": "Restaurants"
             },
             {
                 "category": "Grocery",
@@ -1286,7 +1566,7 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "2× miles at U.S. restaurants and supermarkets"
+                "notes": "US supermarkets"
             },
             {
                 "category": "All",
@@ -1296,7 +1576,7 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "1× mile on all other purchases"
+                "notes": "1x on everything else"
             }
         ]
     },
@@ -1308,14 +1588,24 @@
         "image_url": "https://www.americanexpress.com/content/dam/amex/us/cardimage/delta-blue-card.png",
         "rewards": [
             {
-                "category": "Travel",
-                "multiplier": 1,
+                "category": "Delta",
+                "multiplier": 2,
                 "reward_type": "fixed",
                 "cap": null,
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "1× miles on Delta purchases"
+                "notes": "Delta purchases"
+            },
+            {
+                "category": "Dining",
+                "multiplier": 2,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Restaurants"
             },
             {
                 "category": "All",
@@ -1325,7 +1615,7 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "1× mile on all eligible purchases"
+                "notes": "1x on everything else"
             }
         ]
     },
@@ -1386,14 +1676,64 @@
         "image_url": "https://www.bankofamerica.com/credit-cards/products/cash-back-credit-card/assets/bor-customized-cash-rewards.png",
         "rewards": [
             {
+                "category": "Gas",
+                "multiplier": 3,
+                "reward_type": "choice",
+                "cap": 2500,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Your chosen category (6% in the first year), first $2,500 per quarter combined with groceries"
+            },
+            {
+                "category": "Online",
+                "multiplier": 3,
+                "reward_type": "choice",
+                "cap": 2500,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Your chosen category (6% in the first year), first $2,500 per quarter combined with groceries"
+            },
+            {
+                "category": "Dining",
+                "multiplier": 3,
+                "reward_type": "choice",
+                "cap": 2500,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Your chosen category (6% in the first year), first $2,500 per quarter combined with groceries"
+            },
+            {
+                "category": "Travel",
+                "multiplier": 3,
+                "reward_type": "choice",
+                "cap": 2500,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Your chosen category (6% in the first year), first $2,500 per quarter combined with groceries"
+            },
+            {
+                "category": "Drugstores",
+                "multiplier": 3,
+                "reward_type": "choice",
+                "cap": 2500,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Your chosen category (6% in the first year), first $2,500 per quarter combined with groceries"
+            },
+            {
                 "category": "Grocery",
                 "multiplier": 2,
                 "reward_type": "fixed",
                 "cap": 2500,
                 "portal_only": false,
-                "start_date": "2025-06-01",
+                "start_date": null,
                 "end_date": null,
-                "notes": "2% at grocery & wholesale clubs"
+                "notes": "Grocery stores and wholesale clubs, first $2,500 per quarter combined with your chosen category"
             },
             {
                 "category": "All",
@@ -1403,7 +1743,7 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "1% on all other purchases"
+                "notes": "1x on everything else"
             }
         ]
     },
@@ -1420,9 +1760,9 @@
                 "reward_type": "fixed",
                 "cap": null,
                 "portal_only": false,
-                "start_date": "2026-06-01",
+                "start_date": null,
                 "end_date": null,
-                "notes": "1.5% cash back on all purchases thereafter"
+                "notes": "1.5% on all purchases (2% in the first year)"
             }
         ]
     },
@@ -1434,6 +1774,16 @@
         "image_url": "https://www.bankofamerica.com/credit-cards/products/travel-rewards-credit-card/assets/boa-travel-rewards.png",
         "rewards": [
             {
+                "category": "Travel",
+                "multiplier": 3,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": true,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Booked through the Bank of America Travel Center"
+            },
+            {
                 "category": "All",
                 "multiplier": 1.5,
                 "reward_type": "fixed",
@@ -1441,17 +1791,7 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "1.5× points per $1 on all purchases"
-            },
-            {
-                "category": "Travel",
-                "multiplier": 3,
-                "reward_type": "fixed",
-                "cap": null,
-                "portal_only": false,
-                "start_date": null,
-                "end_date": null,
-                "notes": "3× points on travel booked through Bank of America Travel Center"
+                "notes": "1.5x on everything else"
             }
         ]
     },
@@ -1461,18 +1801,7 @@
         "network": "Visa",
         "annual_fee": 0,
         "image_url": "https://www.bankofamerica.com/credit-cards/assets/bankamericard.png",
-        "rewards": [
-            {
-                "category": "All",
-                "multiplier": 1.5,
-                "reward_type": "fixed",
-                "cap": null,
-                "portal_only": false,
-                "start_date": null,
-                "end_date": null,
-                "notes": "1.5% cash back on all purchases for the first year (typical offer); thereafter 1.5–2% depending on Preferred Rewards status"
-            }
-        ]
+        "rewards": []
     },
     {
         "name": "Bank of America Premium Rewards",
@@ -1529,24 +1858,14 @@
         "image_url": null,
         "rewards": [
             {
-                "category": "All",
-                "multiplier": 2,
-                "reward_type": "fixed",
-                "cap": null,
-                "portal_only": false,
-                "start_date": null,
-                "end_date": null,
-                "notes": "2× miles on all other purchases"
-            },
-            {
-                "category": "Travel",
-                "multiplier": 5,
+                "category": "Hotels",
+                "multiplier": 10,
                 "reward_type": "fixed",
                 "cap": null,
                 "portal_only": true,
                 "start_date": null,
                 "end_date": null,
-                "notes": "5× miles on flights booked through Capital One Travel"
+                "notes": "Hotels booked through Capital One Travel"
             },
             {
                 "category": "Travel",
@@ -1556,7 +1875,27 @@
                 "portal_only": true,
                 "start_date": null,
                 "end_date": null,
-                "notes": "10× miles on hotels & rental cars booked through Capital One Travel"
+                "notes": "Rental cars booked through Capital One Travel"
+            },
+            {
+                "category": "Flights",
+                "multiplier": 5,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": true,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Flights booked through Capital One Travel"
+            },
+            {
+                "category": "All",
+                "multiplier": 2,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "2x on everything else"
             }
         ]
     },
@@ -1568,14 +1907,14 @@
         "image_url": null,
         "rewards": [
             {
-                "category": "All",
-                "multiplier": 2,
+                "category": "Hotels",
+                "multiplier": 5,
                 "reward_type": "fixed",
                 "cap": null,
-                "portal_only": false,
+                "portal_only": true,
                 "start_date": null,
                 "end_date": null,
-                "notes": "2× miles on every purchase"
+                "notes": "Hotels and vacation rentals booked through Capital One Travel"
             },
             {
                 "category": "Travel",
@@ -1585,7 +1924,27 @@
                 "portal_only": true,
                 "start_date": null,
                 "end_date": null,
-                "notes": "5× miles on hotels, vacation rentals, rental cars booked via Capital One Travel"
+                "notes": "Rental cars booked through Capital One Travel"
+            },
+            {
+                "category": "Flights",
+                "multiplier": 2,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": true,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Flights booked through Capital One Travel"
+            },
+            {
+                "category": "All",
+                "multiplier": 2,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "2x on everything else"
             }
         ]
     },
@@ -1597,6 +1956,36 @@
         "image_url": null,
         "rewards": [
             {
+                "category": "Hotels",
+                "multiplier": 5,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": true,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Hotels and vacation rentals booked through Capital One Travel"
+            },
+            {
+                "category": "Travel",
+                "multiplier": 5,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": true,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Rental cars booked through Capital One Travel"
+            },
+            {
+                "category": "Flights",
+                "multiplier": 1.25,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": true,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Flights booked through Capital One Travel"
+            },
+            {
                 "category": "All",
                 "multiplier": 1.25,
                 "reward_type": "fixed",
@@ -1604,7 +1993,7 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "1.25× miles on every purchase"
+                "notes": "1.25x on everything else"
             }
         ]
     },
@@ -1635,6 +2024,36 @@
         "image_url": null,
         "rewards": [
             {
+                "category": "Hotels",
+                "multiplier": 5,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": true,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Hotels and vacation rentals booked through Capital One Travel"
+            },
+            {
+                "category": "Travel",
+                "multiplier": 5,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": true,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Rental cars booked through Capital One Travel"
+            },
+            {
+                "category": "Flights",
+                "multiplier": 1.5,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": true,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Flights booked through Capital One Travel"
+            },
+            {
                 "category": "All",
                 "multiplier": 1.5,
                 "reward_type": "fixed",
@@ -1642,7 +2061,7 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "1.5% cash back on all purchases"
+                "notes": "1.5x on everything else"
             }
         ]
     },
@@ -1654,6 +2073,36 @@
         "image_url": null,
         "rewards": [
             {
+                "category": "Hotels",
+                "multiplier": 5,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": true,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Hotels and vacation rentals booked through Capital One Travel"
+            },
+            {
+                "category": "Travel",
+                "multiplier": 5,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": true,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Rental cars booked through Capital One Travel"
+            },
+            {
+                "category": "Flights",
+                "multiplier": 1.5,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": true,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Flights booked through Capital One Travel"
+            },
+            {
                 "category": "All",
                 "multiplier": 1.5,
                 "reward_type": "fixed",
@@ -1661,7 +2110,7 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "1.5% cash back on all purchases"
+                "notes": "1.5x on everything else"
             }
         ]
     },
@@ -1680,17 +2129,7 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "3% cash back on dining"
-            },
-            {
-                "category": "All",
-                "multiplier": 1,
-                "reward_type": "fixed",
-                "cap": null,
-                "portal_only": false,
-                "start_date": null,
-                "end_date": null,
-                "notes": "1% cash back on all other purchases"
+                "notes": "Dining"
             },
             {
                 "category": "Grocery",
@@ -1700,7 +2139,7 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "3% cash back on grocery"
+                "notes": "Grocery stores, not superstores"
             },
             {
                 "category": "Entertainment",
@@ -1710,7 +2149,7 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "3% cash back on entertainment"
+                "notes": "Entertainment"
             },
             {
                 "category": "Streaming",
@@ -1720,7 +2159,47 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "3% cash back on streaming"
+                "notes": "Popular streaming services"
+            },
+            {
+                "category": "Hotels",
+                "multiplier": 5,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": true,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Hotels and vacation rentals booked through Capital One Travel"
+            },
+            {
+                "category": "Travel",
+                "multiplier": 5,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": true,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Rental cars booked through Capital One Travel"
+            },
+            {
+                "category": "Flights",
+                "multiplier": 1,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": true,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Flights booked through Capital One Travel"
+            },
+            {
+                "category": "All",
+                "multiplier": 1,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "1x on everything else"
             }
         ]
     },
@@ -1732,6 +2211,36 @@
         "image_url": null,
         "rewards": [
             {
+                "category": "Hotels",
+                "multiplier": 5,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": true,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Hotels and vacation rentals booked through Capital One Travel"
+            },
+            {
+                "category": "Travel",
+                "multiplier": 5,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": true,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Rental cars booked through Capital One Travel"
+            },
+            {
+                "category": "Flights",
+                "multiplier": 1.5,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": true,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Flights booked through Capital One Travel"
+            },
+            {
                 "category": "All",
                 "multiplier": 1.5,
                 "reward_type": "fixed",
@@ -1739,7 +2248,7 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "1.5% cash back on all purchases (for fair credit)"
+                "notes": "1.5x on everything else"
             }
         ]
     },
@@ -1751,33 +2260,14 @@
         "image_url": null,
         "rewards": [
             {
-                "category": "All",
-                "multiplier": 1.5,
+                "category": "Hotels",
+                "multiplier": 5,
                 "reward_type": "fixed",
                 "cap": null,
-                "portal_only": false,
+                "portal_only": true,
                 "start_date": null,
                 "end_date": null,
-                "notes": "1.5% cash back on all purchases secured by deposit"
-            }
-        ]
-    },
-    {
-        "name": "Capital One Spark 2% Cash Plus",
-        "issuer": "Capital One",
-        "network": "Visa",
-        "annual_fee": 95,
-        "image_url": null,
-        "rewards": [
-            {
-                "category": "All",
-                "multiplier": 2,
-                "reward_type": "fixed",
-                "cap": null,
-                "portal_only": false,
-                "start_date": null,
-                "end_date": null,
-                "notes": "Unlimited 2% cash back on every purchase"
+                "notes": "Hotels and vacation rentals booked through Capital One Travel"
             },
             {
                 "category": "Travel",
@@ -1787,17 +2277,67 @@
                 "portal_only": true,
                 "start_date": null,
                 "end_date": null,
-                "notes": "5% cash back on hotels & rental cars booked via Capital One Travel"
+                "notes": "Rental cars booked through Capital One Travel"
+            },
+            {
+                "category": "Flights",
+                "multiplier": 1.5,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": true,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Flights booked through Capital One Travel"
+            },
+            {
+                "category": "All",
+                "multiplier": 1.5,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "1.5x on everything else"
             }
         ]
     },
     {
-        "name": "Capital One Spark 2% Cash",
+        "name": "Capital One Spark 2% Cash Plus",
         "issuer": "Capital One",
         "network": "Visa",
-        "annual_fee": 0,
+        "annual_fee": 150,
         "image_url": null,
         "rewards": [
+            {
+                "category": "Hotels",
+                "multiplier": 5,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": true,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Hotels and vacation rentals booked through Capital One Travel"
+            },
+            {
+                "category": "Travel",
+                "multiplier": 5,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": true,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Rental cars booked through Capital One Travel"
+            },
+            {
+                "category": "Flights",
+                "multiplier": 2,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": true,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Flights booked through Capital One Travel"
+            },
             {
                 "category": "All",
                 "multiplier": 2,
@@ -1806,7 +2346,56 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "Unlimited 2% cash back on every purchase"
+                "notes": "2x on everything else"
+            }
+        ]
+    },
+    {
+        "name": "Capital One Spark 2% Cash",
+        "issuer": "Capital One",
+        "network": "Visa",
+        "annual_fee": 95,
+        "image_url": null,
+        "rewards": [
+            {
+                "category": "Hotels",
+                "multiplier": 5,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": true,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Hotels and vacation rentals booked through Capital One Travel"
+            },
+            {
+                "category": "Travel",
+                "multiplier": 5,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": true,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Rental cars booked through Capital One Travel"
+            },
+            {
+                "category": "Flights",
+                "multiplier": 2,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": true,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Flights booked through Capital One Travel"
+            },
+            {
+                "category": "All",
+                "multiplier": 2,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "2x on everything else"
             }
         ]
     },
@@ -1818,14 +2407,14 @@
         "image_url": null,
         "rewards": [
             {
-                "category": "All",
-                "multiplier": 1.5,
+                "category": "Hotels",
+                "multiplier": 5,
                 "reward_type": "fixed",
                 "cap": null,
-                "portal_only": false,
+                "portal_only": true,
                 "start_date": null,
                 "end_date": null,
-                "notes": "Unlimited 1.5% cash back on every purchase"
+                "notes": "Hotels and vacation rentals booked through Capital One Travel"
             },
             {
                 "category": "Travel",
@@ -1835,7 +2424,27 @@
                 "portal_only": true,
                 "start_date": null,
                 "end_date": null,
-                "notes": "5% cash back on hotels & rental cars booked via Capital One Travel"
+                "notes": "Rental cars booked through Capital One Travel"
+            },
+            {
+                "category": "Flights",
+                "multiplier": 1.5,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": true,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Flights booked through Capital One Travel"
+            },
+            {
+                "category": "All",
+                "multiplier": 1.5,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "1.5x on everything else"
             }
         ]
     },
@@ -1847,6 +2456,36 @@
         "image_url": null,
         "rewards": [
             {
+                "category": "Hotels",
+                "multiplier": 5,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": true,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Hotels and vacation rentals booked through Capital One Travel"
+            },
+            {
+                "category": "Travel",
+                "multiplier": 5,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": true,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Rental cars booked through Capital One Travel"
+            },
+            {
+                "category": "Flights",
+                "multiplier": 1,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": true,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Flights booked through Capital One Travel"
+            },
+            {
                 "category": "All",
                 "multiplier": 1,
                 "reward_type": "fixed",
@@ -1854,7 +2493,7 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "1% cash back on every purchase (for credit building)"
+                "notes": "1x on everything else"
             }
         ]
     },
@@ -1866,6 +2505,36 @@
         "image_url": null,
         "rewards": [
             {
+                "category": "Hotels",
+                "multiplier": 5,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": true,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Hotels and vacation rentals booked through Capital One Travel"
+            },
+            {
+                "category": "Travel",
+                "multiplier": 5,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": true,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Rental cars booked through Capital One Travel"
+            },
+            {
+                "category": "Flights",
+                "multiplier": 2,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": true,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Flights booked through Capital One Travel"
+            },
+            {
                 "category": "All",
                 "multiplier": 2,
                 "reward_type": "fixed",
@@ -1873,7 +2542,7 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "2× miles on all purchases"
+                "notes": "2x on everything else"
             }
         ]
     },
@@ -1885,6 +2554,36 @@
         "image_url": null,
         "rewards": [
             {
+                "category": "Hotels",
+                "multiplier": 5,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": true,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Hotels and vacation rentals booked through Capital One Travel"
+            },
+            {
+                "category": "Travel",
+                "multiplier": 5,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": true,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Rental cars booked through Capital One Travel"
+            },
+            {
+                "category": "Flights",
+                "multiplier": 1.5,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": true,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Flights booked through Capital One Travel"
+            },
+            {
                 "category": "All",
                 "multiplier": 1.5,
                 "reward_type": "fixed",
@@ -1892,7 +2591,7 @@
                 "portal_only": false,
                 "start_date": null,
                 "end_date": null,
-                "notes": "1.5× miles on all purchases"
+                "notes": "1.5x on everything else"
             }
         ]
     }

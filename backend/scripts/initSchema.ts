@@ -27,7 +27,8 @@ CREATE TABLE IF NOT EXISTS user_cards (
   card_id UUID NOT NULL REFERENCES cards(id) ON DELETE CASCADE,
   nickname TEXT,
   position INTEGER DEFAULT 0,
-  added_at TIMESTAMPTZ DEFAULT now()
+  added_at TIMESTAMPTZ DEFAULT now(),
+  UNIQUE (user_id, card_id)
 );
 
 CREATE TABLE IF NOT EXISTS card_rewards (

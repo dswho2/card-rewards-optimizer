@@ -2,25 +2,24 @@
 // This provides comprehensive keyword coverage before falling back to OpenAI
 
 const CATEGORY_KEYWORDS = {
-  'Travel': [
-    // Hotels & Accommodation
-    'hotel', 'motel', 'inn', 'resort', 'lodge', 'hostel', 'airbnb', 'vrbo', 'booking', 'expedia',
+  'Hotels': [
+    'hotel', 'motel', 'inn', 'resort', 'lodge', 'hostel', 'airbnb', 'vrbo', 'vacation rental',
     'marriott', 'hilton', 'hyatt', 'intercontinental', 'sheraton', 'westin', 'ritz carlton',
     'holiday inn', 'best western', 'doubletree', 'courtyard', 'residence inn',
-    
-    // Airlines & Flights
-    'flight', 'airline', 'airport', 'plane', 'aviation', 'airways', 'air',
+  ],
+
+  'Flights': [
+    'flight', 'flights', 'fly', 'airline', 'airfare', 'plane', 'plane ticket', 'airways',
     'delta', 'united', 'american airlines', 'southwest', 'jetblue', 'alaska airlines',
     'frontier', 'spirit', 'lufthansa', 'british airways', 'emirates', 'qatar',
-    
-    // Transportation
-    'uber', 'lyft', 'taxi', 'cab', 'rideshare', 'rental car', 'car rental',
-    'hertz', 'enterprise', 'avis', 'budget', 'national', 'alamo', 'thrifty',
-    'train', 'amtrak', 'subway', 'metro', 'bus', 'greyhound', 'megabus',
-    
-    // Travel-related
-    'cruise', 'vacation', 'trip', 'travel', 'touring', 'sightseeing',
-    'travel insurance', 'visa fees', 'passport', 'tsa precheck', 'global entry'
+  ],
+
+  // Everything else on a trip: car rental, cruises, tours and travel agencies
+  'Travel': [
+    'rental car', 'car rental', 'hertz', 'enterprise', 'avis', 'budget', 'national', 'alamo',
+    'thrifty', 'turo', 'cruise', 'vacation', 'trip', 'travel', 'touring', 'sightseeing',
+    'expedia', 'airport', 'travel insurance', 'visa fees', 'passport',
+    'tsa precheck', 'global entry'
   ],
 
   'Dining': [
@@ -31,7 +30,7 @@ const CATEGORY_KEYWORDS = {
     
     // Delivery & Takeout
     'takeout', 'delivery', 'to-go', 'pickup', 'drive-thru', 'drive through',
-    'doordash', 'ubereats', 'grubhub', 'postmates', 'seamless', 'deliveroo',
+    'doordash', 'ubereats', 'uber eats', 'grubhub', 'postmates', 'seamless', 'deliveroo',
     
     // Popular chains
     'mcdonald', 'burger king', 'wendy', 'taco bell', 'kfc', 'subway', 'chipotle',
@@ -85,11 +84,6 @@ const CATEGORY_KEYWORDS = {
     'movie', 'cinema', 'theater', 'theatre', 'film', 'show', 'performance',
     'amc', 'regal', 'cinemark', 'imax', 'broadway', 'concert hall',
     
-    // Streaming services
-    'netflix', 'hulu', 'disney+', 'amazon prime', 'hbo max', 'apple tv',
-    'paramount+', 'peacock', 'discovery+', 'espn+', 'showtime', 'starz',
-    'youtube premium', 'spotify', 'apple music', 'pandora', 'tidal',
-    
     // Events & Activities
     'concert', 'festival', 'sporting event', 'game', 'tickets', 'ticketmaster',
     'stubhub', 'vivid seats', 'seatgeek', 'event', 'show', 'performance',
@@ -99,6 +93,16 @@ const CATEGORY_KEYWORDS = {
     // Gaming
     'xbox', 'playstation', 'nintendo', 'steam', 'epic games', 'gaming',
     'video game', 'game store', 'gamestop'
+  ],
+
+  'Streaming': [
+    'streaming', 'netflix', 'hulu', 'disney+', 'disney plus', 'prime video', 'hbo', 'hbo max', 'apple tv',
+    'paramount+', 'peacock', 'discovery+', 'espn+', 'showtime', 'starz',
+    'youtube premium', 'youtube tv', 'spotify', 'apple music', 'pandora', 'tidal', 'sling'
+  ],
+
+  'Drugstores': [
+    'drugstore', 'drug store', 'pharmacy', 'prescription', 'medication', 'cvs', 'walgreens', 'rite aid', 'duane reade'
   ],
 
   'Online': [
@@ -134,16 +138,16 @@ const CATEGORY_KEYWORDS = {
     'toll road', 'toll bridge', 'ezpass', 'fastrak', 'sunpass',
     
     // Ride sharing (business/transit focused)
-    'uber pool', 'lyft shared', 'public ride', 'shuttle',
+    'uber', 'lyft', 'taxi', 'cab', 'rideshare', 'uber pool', 'lyft shared', 'public ride', 'shuttle',
+    'amtrak', 'greyhound', 'megabus',
     
     // Bike & scooter sharing
     'bike share', 'citibike', 'lime scooter', 'bird scooter', 'spin'
   ],
 
   'Healthcare': [
-    'doctor', 'hospital', 'clinic', 'pharmacy', 'medical', 'dentist',
-    'dental', 'vision', 'optometry', 'prescription', 'medication',
-    'cvs', 'walgreens', 'rite aid', 'urgent care', 'emergency room'
+    'doctor', 'hospital', 'clinic', 'medical', 'dentist',
+    'dental', 'vision', 'optometry', 'urgent care', 'emergency room'
   ],
 
   'Insurance': [
@@ -162,21 +166,21 @@ const CATEGORY_KEYWORDS = {
 // Merchant patterns that provide high-confidence categorization
 const MERCHANT_PATTERNS = {
   // Travel
-  'MARRIOTT': 'Travel',
-  'HILTON': 'Travel',
-  'HYATT': 'Travel',
-  'SHERATON': 'Travel',
-  'WESTIN': 'Travel',
-  'DELTA AIR': 'Travel',
-  'UNITED AIR': 'Travel',
-  'AMERICAN AIR': 'Travel',
-  'SOUTHWEST': 'Travel',
-  'UBER': 'Travel',
-  'LYFT': 'Travel',
+  'MARRIOTT': 'Hotels',
+  'HILTON': 'Hotels',
+  'HYATT': 'Hotels',
+  'SHERATON': 'Hotels',
+  'WESTIN': 'Hotels',
+  'DELTA AIR': 'Flights',
+  'UNITED AIR': 'Flights',
+  'AMERICAN AIR': 'Flights',
+  'SOUTHWEST': 'Flights',
+  'UBER': 'Transit',
+  'LYFT': 'Transit',
   'HERTZ': 'Travel',
   'ENTERPRISE': 'Travel',
   'AVIS': 'Travel',
-  'AIRBNB': 'Travel',
+  'AIRBNB': 'Hotels',
   'BOOKING.COM': 'Travel',
   'EXPEDIA': 'Travel',
 
@@ -193,10 +197,12 @@ const MERCHANT_PATTERNS = {
   'WENDY': 'Dining',
   'DOORDASH': 'Dining',
   'UBEREATS': 'Dining',
+  'UBER EATS': 'Dining',
   'GRUBHUB': 'Dining',
 
   // Grocery
   'WHOLE FOODS': 'Grocery',
+  'INSTACART': 'Grocery',
   'TRADER JOE': 'Grocery',
   'SAFEWAY': 'Grocery',
   'KROGER': 'Grocery',
@@ -206,6 +212,9 @@ const MERCHANT_PATTERNS = {
   'WALMART': 'Grocery',
   'TARGET': 'Grocery',
   'ALDI': 'Grocery',
+
+  // Health
+  'DELTA DENTAL': 'Healthcare',
 
   // Gas
   'SHELL': 'Gas',
@@ -228,10 +237,14 @@ const MERCHANT_PATTERNS = {
   'GOOGLE': 'Online',
 
   // Entertainment
-  'NETFLIX': 'Entertainment',
-  'HULU': 'Entertainment',
-  'DISNEY+': 'Entertainment',
-  'SPOTIFY': 'Entertainment',
+  'NETFLIX': 'Streaming',
+  'HULU': 'Streaming',
+  'DISNEY+': 'Streaming',
+  'SPOTIFY': 'Streaming',
+  'PRIME VIDEO': 'Streaming',
+  'CVS': 'Drugstores',
+  'WALGREENS': 'Drugstores',
+  'RITE AID': 'Drugstores',
   'AMC': 'Entertainment',
   'REGAL': 'Entertainment',
 
@@ -244,13 +257,17 @@ const MERCHANT_PATTERNS = {
 
 // Category priorities for conflicting matches
 const CATEGORY_PRIORITY = {
-  'Travel': 10,
+  'Flights': 10,
+  'Hotels': 10,
+  'Travel': 9.5,
   'Dining': 9,
   'Gas': 8,
   'Grocery': 7,
+  'Streaming': 6.5,
   'Entertainment': 6,
   'Online': 5,
   'Transit': 4,
+  'Drugstores': 3.5,
   'Healthcare': 3,
   'Insurance': 2,
   'Utilities': 1

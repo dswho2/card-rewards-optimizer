@@ -1,56 +1,81 @@
 import { create } from 'zustand';
 
-interface AuthState {
-  isLoggedIn: boolean;
+const TOKEN_KEY = 'auth_token';
+
+interface Session {
+  token: string | null;
   userId: string | null;
-  setLoggedIn: (value: boolean) => void;
-  setUser: (userId: string | null) => void;
+  isLoggedIn: boolean;
+}
+
+interface AuthState extends Session {
+  /** False until the saved session has been read from the browser. */
+  ready: boolean;
+  /** True after the server or the clock ended the session, until the next sign in. */
+  sessionExpired: boolean;
   initializeAuth: () => void;
+  /** Returns false if the token can't be used. */
+  signIn: (token: string) => boolean;
+  /** Ignored if the user has signed in again since `token` was sent. */
+  expireSession: (token: string) => void;
+  dismissSessionExpired: () => void;
   logout: () => void;
 }
 
-// Helper function to decode JWT token (basic implementation)
-function decodeJWT(token: string) {
+interface TokenPayload {
+  id?: string | number;
+  exp?: number;
+}
+
+const signedOut: Session = { token: null, userId: null, isLoggedIn: false };
+
+function decodeToken(token: string): TokenPayload | null {
   try {
-    const payload = token.split('.')[1];
-    const decoded = JSON.parse(atob(payload));
-    return decoded;
-  } catch (error) {
-    console.error('Failed to decode JWT:', error);
+    // JWTs use the URL-safe base64 alphabet, which atob does not accept
+    const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    return JSON.parse(atob(payload)) as TokenPayload;
+  } catch {
     return null;
   }
 }
 
-export const useAuthStore = create<AuthState>((set) => ({
-  isLoggedIn: false,
-  userId: null,
+function readSession(token: string): Session | null {
+  const payload = decodeToken(token);
+  if (payload?.id === undefined) return null;
+  if (payload.exp && payload.exp * 1000 <= Date.now()) return null;
+  return { token, userId: String(payload.id), isLoggedIn: true };
+}
 
-  setLoggedIn: (value) => set({ isLoggedIn: value }),
-  
-  setUser: (userId) => set({ userId }),
+export const useAuthStore = create<AuthState>((set, get) => ({
+  ...signedOut,
+  ready: false,
+  sessionExpired: false,
 
-  // initialize from localStorage (to call once on app load)
   initializeAuth: () => {
-    // Only run on client side to avoid hydration mismatch
-    if (typeof window === 'undefined') return;
-    
-    const token = localStorage.getItem('auth_token');
-    if (token) {
-      const decoded = decodeJWT(token);
-      if (decoded && decoded.id) {
-        set({ isLoggedIn: true, userId: decoded.id });
-      } else {
-        set({ isLoggedIn: true, userId: null });
-      }
-    } else {
-      set({ isLoggedIn: false, userId: null });
-    }
+    const token = localStorage.getItem(TOKEN_KEY);
+    const session = token ? readSession(token) : null;
+    if (token && !session) localStorage.removeItem(TOKEN_KEY);
+    set({ ...(session ?? signedOut), ready: true, sessionExpired: Boolean(token && !session) });
   },
 
+  signIn: (token) => {
+    const session = readSession(token);
+    if (!session) return false;
+    localStorage.setItem(TOKEN_KEY, token);
+    set({ ...session, ready: true, sessionExpired: false });
+    return true;
+  },
+
+  expireSession: (token) => {
+    if (get().token !== token) return;
+    localStorage.removeItem(TOKEN_KEY);
+    set({ ...signedOut, sessionExpired: true });
+  },
+
+  dismissSessionExpired: () => set({ sessionExpired: false }),
+
   logout: () => {
-    if (typeof window !== 'undefined') {
-      localStorage.removeItem('auth_token');
-    }
-    set({ isLoggedIn: false, userId: null });
+    localStorage.removeItem(TOKEN_KEY);
+    set({ ...signedOut, sessionExpired: false });
   },
 }));

@@ -2,185 +2,171 @@ const express = require('express');
 const { body, validationResult } = require('express-validator');
 const CategoryService = require('../services/categoryService');
 const RewardCalculator = require('../services/rewardCalculator');
-const UserSpendingService = require('../services/userSpendingService');
+const verifyToken = require('../middleware/verifyToken');
+const asyncHandler = require('../lib/asyncHandler');
+const { cleanSettings, valueCard, portalName } = require('../services/pointPrograms');
+const { activateBy, awaitingActivation, cleanCardSettings, toDay } = require('../services/rewardRules');
+const { findStores } = require('../services/stores');
+const SAMPLE_WALLET = require('../services/sampleWallet');
 const pool = require('../lib/db');
 
 const router = express.Router();
-
-// Initialize services
 const categoryService = new CategoryService();
-const userSpendingService = new UserSpendingService();
 const rewardCalculator = new RewardCalculator();
 
-router.post('/', [
-  body('description').isString().isLength({ min: 1, max: 500 }),
-  body('amount').optional().isNumeric({ min: 0 }),
-  body('date').optional().isISO8601(),
-  body('userId').optional().isUUID(),
-  body('detectionMethod').optional().isIn(['keyword', 'semantic', 'openai'])
-], async (req, res) => {
-  try {
-    const requestId = Date.now().toString(36) + Math.random().toString(36).substr(2);
-    console.log(`[API:${requestId}] Received POST /api/recommend-card`);
-    console.log(`[API:${requestId}] Request body:`, req.body);
+const PURCHASE_CATEGORIES = [
+  'Dining', 'Grocery', 'Gas', 'Flights', 'Hotels', 'Travel', 'Transit', 'Streaming',
+  'Entertainment', 'Online', 'Drugstores', 'Utilities', 'Healthcare', 'Insurance', 'Other',
+];
 
-    // Validate input
-    const errors = validationResult(req);
-    if (!errors.isEmpty()) {
-      return res.status(400).json({ 
-        error: 'Invalid input', 
-        details: errors.array() 
-      });
-    }
+const CARD_FIELDS = `c.*, COALESCE(json_agg(row_to_json(cr)) FILTER (WHERE cr.id IS NOT NULL), '[]') AS rewards`;
 
-    const { description, amount = 0, date = new Date(), userId, detectionMethod } = req.body;
+// Whose cards to use comes from the token, never the request body: a userId in
+// the body would let anyone read another person's cards.
+router.post('/', verifyToken.optional, [
+  body('description').isString().trim().isLength({ min: 1, max: 500 }),
+  body('amount').optional({ values: 'null' }).isFloat({ min: 0 }).toFloat(),
+  body('date').optional({ values: 'null' }).isISO8601(),
+  body('pointSettings').optional({ values: 'null' }).isObject(),
+  body('cardSettings').optional({ values: 'null' }).isObject(),
+  // Set when the user corrects the detected category
+  body('category').optional({ values: 'null' }).isIn(PURCHASE_CATEGORIES),
+  body('detectionMethod').optional({ values: 'null' }).isIn(['keyword', 'semantic', 'openai']),
+], asyncHandler(async (req, res) => {
+  const startedAt = Date.now();
 
-    // 1. Categorize the purchase description
-    console.log(`[API:${requestId}] Categorizing description: "${description}"${detectionMethod ? ` with method: ${detectionMethod}` : ''}`);
-    const categorizationStart = Date.now();
-    const categoryResult = await categoryService.categorize(description, detectionMethod);
-    const categorizationDuration = Date.now() - categorizationStart;
-    
-    console.log(`[API:${requestId}] Categorization complete:`, {
-      category: categoryResult.category,
-      confidence: categoryResult.confidence,
-      source: categoryResult.source,
-      reasoning: categoryResult.reasoning,
-      duration: `${categorizationDuration}ms`
-    });
-
-    // 2. Get user's cards or use demo cards
-    const userCards = userId 
-      ? await getUserCards(userId)
-      : await getDemoCards();
-
-    console.log(`Analyzing ${userCards.length} cards for category: ${categoryResult.category}`);
-
-    // 3. Calculate rewards for each card
-    const cardAnalysis = [];
-    for (const card of userCards) {
-      try {
-        const rewardInfo = await rewardCalculator.calculateReward(
-          card, categoryResult.category, amount, new Date(date), userId
-        );
-
-        cardAnalysis.push({
-          cardId: card.id,
-          cardName: card.name,
-          issuer: card.issuer,
-          network: card.network,
-          annualFee: card.annual_fee,
-          imageUrl: card.image_url,
-          effectiveRate: rewardInfo.effectiveRate,
-          rewardValue: rewardInfo.rewardValue,
-          reasoning: rewardInfo.notes,
-          conditions: rewardInfo.portalOnly ? ['Portal booking required'] : [],
-          capStatus: rewardInfo.capStatus,
-          category: rewardInfo.category,
-          multiplier: rewardInfo.multiplier,
-          simplicity: rewardCalculator.calculateSimplicity(rewardInfo),
-          totalValue: amount > 0 ? parseFloat(rewardInfo.rewardValue) : rewardInfo.effectiveRate
-        });
-      } catch (error) {
-        console.error(`Error calculating reward for card ${card.name}:`, error);
-        // Continue with other cards
-      }
-    }
-
-    // 4. Rank and sort recommendations
-    const rankedRecommendations = cardAnalysis
-      .sort((a, b) => {
-        // Primary sort: total value (reward value for this purchase)
-        if (Math.abs(a.totalValue - b.totalValue) > 0.01) {
-          return b.totalValue - a.totalValue;
-        }
-        // Secondary sort: effective rate
-        if (Math.abs(a.effectiveRate - b.effectiveRate) > 0.01) {
-          return b.effectiveRate - a.effectiveRate;
-        }
-        // Tertiary sort: simplicity
-        return b.simplicity - a.simplicity;
-      })
-      .slice(0, 10); // Top 10 recommendations
-
-    // 5. Prepare response
-    const response = {
-      category: categoryResult.category,
-      confidence: categoryResult.confidence,
-      source: categoryResult.source,
-      reasoning: categoryResult.reasoning,
-      recommendations: rankedRecommendations,
-      alternatives: rankedRecommendations.slice(1, 6), // Top 5 alternatives
-      metadata: {
-        description,
-        amount,
-        date,
-        cardsAnalyzed: userCards.length,
-        processingTime: Date.now() - req.start_time
-      }
-    };
-
-    console.log(`Returning ${rankedRecommendations.length} recommendations`);
-    res.json(response);
-
-  } catch (error) {
-    console.error('Recommendation error:', error);
-    res.status(500).json({ 
-      error: 'Internal server error',
-      message: error.message 
-    });
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    return res.status(400).json({ error: 'Invalid input', details: errors.array() });
   }
-});
 
-/**
- * Get cards for a specific user
- */
+  const { description, detectionMethod, category } = req.body;
+  const amount = req.body.amount ?? 0;
+  const date = req.body.date ? new Date(req.body.date) : new Date();
+  const userId = req.user?.id ?? null;
+
+  const [detected, cards] = await Promise.all([
+    category
+      ? { category, confidence: 1, source: 'user', reasoning: 'Chosen by you' }
+      : categoryService.categorize(description, detectionMethod),
+    userId ? getUserCards(userId) : getSampleCards(),
+  ]);
+
+  const pointSettings = cleanSettings(req.body.pointSettings);
+  const heldNames = cards.map((card) => card.name);
+  const purchase = {
+    category: detected.category,
+    amount,
+    date,
+    userId,
+    stores: findStores(description),
+    settings: cleanCardSettings(req.body.cardSettings),
+  };
+  const analyzed = await Promise.all(
+    cards.map((card) => analyzeCard(card, purchase, valueCard(card, heldNames, pointSettings)))
+  );
+
+  // Most valuable first, then the easiest to use. Portal rates don't count here, because
+  // they only apply to bookings made on the issuer's travel site. Cards still tied stay in the
+  // order the user keeps them in.
+  const recommendations = analyzed
+    .sort((a, b) =>
+      b.totalValue - a.totalValue || b.percentBack - a.percentBack || b.simplicity - a.simplicity
+    )
+    .slice(0, 10);
+
+  res.json({
+    category: detected.category,
+    confidence: detected.confidence,
+    source: detected.source,
+    reasoning: detected.reasoning,
+    details: detected.details,
+    recommendations,
+    alternatives: recommendations.slice(1, 6),
+    metadata: {
+      description,
+      amount,
+      date,
+      cardsAnalyzed: cards.length,
+      processingTime: Date.now() - startedAt,
+    },
+  });
+}));
+
+async function analyzeCard(card, purchase, points) {
+  const { category, amount, settings, ...options } = purchase;
+  const calculate = (cardSettings) =>
+    rewardCalculator.calculateReward(card, category, amount, {
+      ...options, centsPerPoint: points.centsPerPoint, settings: cardSettings,
+    });
+
+  const reward = await calculate(settings);
+  const { portal } = reward;
+
+  // What it would earn if this quarter's rotating categories were switched on
+  const [waiting] = awaitingActivation(card, settings, options.date);
+  const quarter = waiting && `${card.id}:${toDay(waiting.start_date)}`;
+  const activated = waiting
+    ? await calculate({ ...settings, activated: [...settings.activated, quarter] })
+    : reward;
+
+  return {
+    cardId: card.id,
+    cardName: card.name,
+    issuer: card.issuer,
+    network: card.network,
+    annualFee: card.annual_fee,
+    imageUrl: card.image_url,
+    effectiveRate: reward.effectiveRate,
+    percentBack: reward.percentBack,
+    rewardValue: reward.rewardValue,
+    reasoning: reward.notes,
+    capStatus: reward.capStatus,
+    category: reward.category,
+    multiplier: reward.multiplier,
+    simplicity: rewardCalculator.calculateSimplicity(reward),
+    totalValue: amount > 0 ? parseFloat(reward.rewardValue) : reward.percentBack,
+    points,
+    portal: portal && {
+      name: portalName(card.issuer),
+      effectiveRate: portal.effectiveRate,
+      percentBack: portal.percentBack,
+      rewardValue: portal.rewardValue,
+    },
+    rotating: activated.effectiveRate > reward.effectiveRate ? {
+      quarter,
+      activateBy: activateBy(waiting),
+      effectiveRate: activated.effectiveRate,
+      percentBack: activated.percentBack,
+      rewardValue: activated.rewardValue,
+    } : null,
+  };
+}
+
 async function getUserCards(userId) {
-  try {
-    const query = `
-      SELECT c.*, COALESCE(json_agg(row_to_json(cr)) FILTER (WHERE cr.id IS NOT NULL), '[]') AS rewards
-      FROM cards c
-      LEFT JOIN card_rewards cr ON c.id = cr.card_id
-      INNER JOIN user_cards uc ON c.id = uc.card_id
-      WHERE uc.user_id = $1
-      GROUP BY c.id
-      ORDER BY c.name
-    `;
-    const result = await pool.query(query, [userId]);
-    return result.rows;
-  } catch (error) {
-    console.error('Error getting user cards:', error);
-    return getDemoCards(); // Fallback to demo cards
-  }
+  const result = await pool.query(
+    `SELECT ${CARD_FIELDS}
+     FROM cards c
+     JOIN user_cards uc ON uc.card_id = c.id AND uc.user_id = $1
+     LEFT JOIN card_rewards cr ON c.id = cr.card_id
+     GROUP BY c.id
+     ORDER BY MIN(uc.position), c.name`,
+    [userId]
+  );
+  return result.rows;
 }
 
-/**
- * Get demo cards for testing (when no user ID provided)
- */
-async function getDemoCards() {
-  try {
-    const query = `
-      SELECT c.*, COALESCE(json_agg(row_to_json(cr)) FILTER (WHERE cr.id IS NOT NULL), '[]') AS rewards
-      FROM cards c
-      LEFT JOIN card_rewards cr ON c.id = cr.card_id
-      WHERE c.issuer IN ('Chase', 'American Express', 'Bank of America', 'Capital One')
-      GROUP BY c.id
-      ORDER BY c.annual_fee, c.name
-      LIMIT 15
-    `;
-    const result = await pool.query(query);
-    console.log(`Retrieved ${result.rows.length} demo cards`);
-    return result.rows;
-  } catch (error) {
-    console.error('Error getting demo cards:', error);
-    return []; // Return empty array on error
-  }
+async function getSampleCards() {
+  const result = await pool.query(
+    `SELECT ${CARD_FIELDS}
+     FROM cards c
+     LEFT JOIN card_rewards cr ON c.id = cr.card_id
+     WHERE c.name = ANY($1)
+     GROUP BY c.id
+     ORDER BY c.name`,
+    [SAMPLE_WALLET]
+  );
+  return result.rows;
 }
-
-// Middleware to track request timing
-router.use((req, res, next) => {
-  req.start_time = Date.now();
-  next();
-});
 
 module.exports = router;

@@ -6,6 +6,20 @@ const {
 
 const PineconeSemanticService = require('./pineconeSemanticService');
 
+// Merchant names must start a word, and short ones ("BART", "BP") must match a whole
+// word, so "bartender" is not a transit system.
+function matchesMerchant(description, merchant) {
+  const escaped = merchant.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const end = merchant.length <= 4 ? '(?![a-z0-9])' : '';
+  return new RegExp(`(?<![a-z0-9])${escaped}${end}`).test(description);
+}
+
+const NARROWER = {
+  Travel: ['Flights', 'Hotels', 'Transit'],
+  Entertainment: ['Streaming'],
+  Healthcare: ['Drugstores'],
+};
+
 class CategoryService {
   constructor() {
     this.cache = new Map(); // In-memory cache for frequent descriptions
@@ -21,12 +35,27 @@ class CategoryService {
     }
   }
 
+  async categorize(description, detectionMethod = null) {
+    return this.narrow(await this.detect(description, detectionMethod), description);
+  }
+
+  /**
+   * The semantic index and AI may answer with a broad category. Use the narrower one when
+   * the words in the purchase make it clear, so "Hilton" is a hotel and not just travel.
+   */
+  narrow(result, description) {
+    const narrower = NARROWER[result.category];
+    if (!narrower || typeof description !== 'string') return result;
+    const { category } = this.enhancedKeywordMatch(description);
+    return narrower.includes(category) ? { ...result, category } : result;
+  }
+
   /**
    * Main categorization method - tries multiple approaches
    * @param {string} description - The purchase description to categorize
    * @param {string} detectionMethod - Optional specific method to use ('keyword', 'semantic', 'openai')
    */
-  async categorize(description, detectionMethod = null) {
+  async detect(description, detectionMethod = null) {
     const startTime = Date.now();
     console.log(`[CATEGORIZATION] Starting categorization for: "${description}"${detectionMethod ? ` with method: ${detectionMethod}` : ''}`);
 
@@ -40,7 +69,7 @@ class CategoryService {
     if (!detectionMethod && this.cache.has(cacheKey)) {
       const cached = this.cache.get(cacheKey);
       console.log(`[CATEGORIZATION] Cache hit: ${cached.category} (${cached.confidence}) - Duration: ${Date.now() - startTime}ms`);
-      return { ...cached, source: 'cache' };
+      return { ...cached, cached: true };
     }
 
     // If specific detection method is requested, use only that method
@@ -203,7 +232,8 @@ class CategoryService {
    * Enhanced keyword matching with contextual analysis and weighted scoring
    */
   enhancedKeywordMatch(description) {
-    const cleanDesc = description.toLowerCase().trim();
+    // One word, so a food order doesn't also match the ride service
+    const cleanDesc = description.toLowerCase().trim().replace(/\buber eats\b/g, 'ubereats');
 
     // 1. Collect all merchant and keyword matches with contextual scoring
     const allMatches = {};
@@ -212,7 +242,7 @@ class CategoryService {
     for (const [pattern, category] of Object.entries(MERCHANT_PATTERNS)) {
       const lowerPattern = pattern.toLowerCase();
 
-      if (cleanDesc.includes(lowerPattern)) {
+      if (matchesMerchant(cleanDesc, lowerPattern)) {
         // Special handling for ambiguous terms
         if (lowerPattern === 'subway') {
           // If it mentions fare, it's transit; otherwise it's the restaurant
@@ -362,10 +392,10 @@ class CategoryService {
       'purchasing': ['Online', 'Grocery'],
       'buying': ['Online', 'Grocery', 'Gas'],
       'ordering': ['Dining', 'Online'],
-      'booking': ['Travel'],
+      'booking': ['Travel', 'Flights', 'Hotels'],
       'paying for': ['Gas', 'Transit', 'Utilities'],
       'shopping': ['Grocery', 'Online'],
-      'subscription': ['Entertainment', 'Online'],
+      'subscription': ['Streaming', 'Entertainment', 'Online'],
       'fee': ['Entertainment', 'Online', 'Utilities']
     };
 
@@ -381,7 +411,7 @@ class CategoryService {
 
     // Action word context analysis
     for (const [action, relevantCategories] of Object.entries(actionWords)) {
-      if (description.includes(action)) {
+      if (new RegExp(`\\b${action}\\b`).test(description)) {
         if (relevantCategories.includes(category)) {
           score += 1.0; // Very strong positive signal for action alignment
         } else {
@@ -434,7 +464,9 @@ class CategoryService {
     this.cache.set(key, {
       category: result.category,
       confidence: result.confidence,
-      reasoning: result.reasoning
+      source: result.source,
+      reasoning: result.reasoning,
+      details: result.details
     });
   }
 

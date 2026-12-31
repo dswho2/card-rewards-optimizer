@@ -1,85 +1,57 @@
-// index.js - Updated for complete deployment fix
 require('dotenv').config();
 
 const express = require('express');
 const cors = require('cors');
 
-const recommendRoute = require('./routes/recommend');
-const userRoute = require('./routes/user');
-
-const signupRoute = require('./routes/signup');
-const loginRoute = require('./routes/login');
-
-const cardsRoute = require('./routes/cards');
-
 const app = express();
 
-// Request logger for debugging
-app.use((req, res, next) => {
-  console.log(`[${req.method}] ${req.path}`);
-  next();
-});
-
-// CORS setup
 const allowedOrigins = [
   'http://localhost:3000',
   'https://card-optimizer.vercel.app',
   process.env.FRONTEND_ORIGIN,
-];
+].filter(Boolean);
 
+// Also answers preflight OPTIONS requests. Unknown origins get no CORS headers, so browsers block them.
 app.use(cors({
-  origin: function (origin, callback) {
-    if (!origin || allowedOrigins.includes(origin)) {
-      callback(null, true);
-    } else {
-      callback(new Error('Not allowed by CORS'));
-    }
-  },
+  origin: allowedOrigins,
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
 }));
 
-app.options(
-  '*',
-  cors({
-    origin: function (origin, callback) {
-      if (!origin || allowedOrigins.includes(origin)) {
-        callback(null, true);
-      } else {
-        callback(new Error('Not allowed by CORS'));
-      }
-    },
-    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization'],
-  }),
-  (req, res) => res.sendStatus(204)
-);
+app.use((req, res, next) => {
+  console.log(`[${req.method}] ${req.path}`);
+  next();
+});
 
-// JSON parsing
 app.use(express.json());
 
-// Routes
-app.use('/api/recommend-card', recommendRoute);
-app.use('/api/user-cards', userRoute);
-app.use('/api/signup', signupRoute);
-app.use('/api/login', loginRoute);
-app.use('/api/cards', cardsRoute);
+app.use('/api/recommend-card', require('./routes/recommend'));
+app.use('/api/user-cards', require('./routes/user'));
+app.use('/api/signup', require('./routes/signup'));
+app.use('/api/login', require('./routes/login'));
+app.use('/api/cards', require('./routes/cards'));
+app.use('/api/point-values', require('./routes/pointValues'));
 
-// Root ping
-// app.get('/', (req, res) => {
-//   res.send('Backend running');
-// });
 app.get('/', (req, res) => {
-  console.log('Received GET /');
-  res.status(200).json({ ok: true });
+  res.json({ ok: true });
 });
 
-// Export serverless handler
+// eslint-disable-next-line no-unused-vars
+app.use((error, req, res, next) => {
+  if (error.status && error.status < 500) {
+    return res.status(error.status).json({ success: false, message: 'Invalid request' });
+  }
+  console.error(`[${req.method}] ${req.path} failed:`, error);
+  res.status(500).json({ success: false, error: 'Internal server error', message: 'Internal server error' });
+});
+
+// Vercel imports the app; only listen when run directly with `node index.js`.
+if (require.main === module) {
+  const PORT = process.env.PORT || 4000;
+  app.listen(PORT, () => {
+    console.log(`Server running at http://localhost:${PORT}`);
+  });
+}
+
 module.exports = app;
-
-// Uncomment for local testing:
-const PORT = process.env.PORT || 4000;
-app.listen(PORT, () => {
-  console.log(`Server running at http://localhost:${PORT}`);
-});

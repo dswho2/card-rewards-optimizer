@@ -4,9 +4,11 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --test test/*.test.js",
     "init-db": "ts-node scripts/initSchema.ts",
-    "import-cards": "ts-node scripts/importCards.ts"
+    "import-cards": "node scripts/importCards.js",
+    "start": "node index.js",
+    "dev:local": "node scripts/devLocal.js"
   },
   "keywords": [],
   "author": "",
@@ -25,7 +27,9 @@
     "uuid": "^11.1.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@types/pg": "^8.15.5",
+    "supertest": "^7.3.2",
     "ts-node": "^10.9.2",
     "typescript": "^5.9.2"
   }

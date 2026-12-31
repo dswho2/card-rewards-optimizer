@@ -1,22 +1,11 @@
 // src/types/index.ts
 
-export type Category =
-  | 'Grocery'
-  | 'Dining'
-  | 'Gas'
-  | 'Travel'
-  | 'Online'
-  | 'Entertainment'
-  | 'Transit'
-  | 'Healthcare'
-  | 'Utilities'
-  | 'Insurance'
-  | 'Other'
-  | 'All';
-
 export interface Reward {
-  category: Category;
+  /** A purchase category, "All", or a store the rate is limited to, such as "United". */
+  category: string;
   multiplier: number;
+  /** "rotating" has to be activated each quarter. "choice" is one of several to pick from.
+   *  "partner" is a limited offer with one company. */
   reward_type?: string;
   cap?: number | null;
   portal_only?: boolean;
@@ -37,27 +26,52 @@ export interface Card {
   position?: number;
 }
 
-// Backend recommendation response types
+export interface CardPoints {
+  /** Null for cards that earn cash back. */
+  program: string | null;
+  option: string;
+  label: string;
+  centsPerPoint: number;
+  /** A card to hold alongside this one to get points instead of cash. */
+  pointsWith?: string;
+}
+
 export interface CardRecommendation {
   cardId: string;
   cardName: string;
   issuer: string;
   network?: string;
   annualFee: number;
-  imageUrl?: string;
+  imageUrl?: string | null;
   effectiveRate: number;
+  percentBack: number;
+  /** Dollars back, or "0.00" if no amount was given. */
   rewardValue: string;
   reasoning: string;
-  conditions: string[];
-  capStatus?: {
+  capStatus: {
     remaining: number | null;
     total: number | null;
     percentage: number;
   };
   category: string;
   multiplier: number;
-  simplicity: number;
-  totalValue: number;
+  points: CardPoints;
+  /** Set when booking through the issuer's travel site earns more. */
+  portal: {
+    name: string;
+    effectiveRate: number;
+    percentBack: number;
+    rewardValue: string;
+  } | null;
+  /** Set when activating this quarter's rotating categories would earn more. */
+  rotating: {
+    quarter: string;
+    /** The last day to activate, as YYYY-MM-DD. */
+    activateBy: string | null;
+    effectiveRate: number;
+    percentBack: number;
+    rewardValue: string;
+  } | null;
 }
 
 export interface RecommendationResponse {
@@ -66,17 +80,54 @@ export interface RecommendationResponse {
   source: string;
   reasoning?: string;
   recommendations: CardRecommendation[];
-  alternatives: CardRecommendation[];
   metadata: {
     description: string;
-    amount?: number;
+    amount: number;
     date: string;
     cardsAnalyzed: number;
-    processingTime?: number | null;
   };
-  details?: {
-    topScore?: number;
-    matchCount?: number;
-    allScores?: Record<string, string>;
-  };
+}
+
+/** `activated` lists rotating quarters as "cardId:start date". `choices` maps a card to its chosen category. */
+export interface CardSettings {
+  activated: string[];
+  choices: Record<string, string>;
+}
+
+/** `redeem` maps a program to how its points are used; `values` maps "program.option" to cents. */
+export interface PointSettings {
+  redeem: Record<string, string>;
+  values: Record<string, number>;
+  /** One card's own choice, which wins over its program's. `cents` goes with "custom". */
+  cards: Record<string, CardPointChoice>;
+}
+
+export interface CardPointChoice {
+  option: string;
+  cents?: number;
+}
+
+export interface PointOption {
+  id: string;
+  label: string;
+  /** Set for transfers, whose value comes from the partner program. */
+  partner: string | null;
+  ratio: number | null;
+  /** Null when worked out from the other options. */
+  defaultCents: number | null;
+  centsPerPoint: number;
+}
+
+export interface PointProgram {
+  id: string;
+  name: string;
+  kind: 'bank' | 'airline' | 'hotel';
+  selected: string;
+  options: PointOption[];
+}
+
+export interface PointValues {
+  programs: PointProgram[];
+  cards: Record<string, CardPoints>;
+  sampleCardIds: string[];
 }

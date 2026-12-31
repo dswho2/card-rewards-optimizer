@@ -1,145 +1,110 @@
 const express = require('express');
 const verifyToken = require('../middleware/verifyToken');
+const asyncHandler = require('../lib/asyncHandler');
+const withTransaction = require('../lib/transaction');
 const pool = require('../lib/db');
+
 const router = express.Router();
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+const FOREIGN_KEY_VIOLATION = '23503';
+const UNIQUE_VIOLATION = '23505';
 
-// GET only cards saved by the logged-in user
-router.get('/', verifyToken, async (req, res) => {
-  try {
-    const userId = req.user?.id;
-    if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+const isUuid = (value) => typeof value === 'string' && UUID.test(value);
 
-    const cardsResult = await pool.query(
-      `SELECT c.*, uc.position, COALESCE(json_agg(row_to_json(cr)) FILTER (WHERE cr.id IS NOT NULL), '[]') AS rewards
-       FROM cards c
-       JOIN user_cards uc ON c.id = uc.card_id
-       LEFT JOIN card_rewards cr ON c.id = cr.card_id
-       WHERE uc.user_id = $1
-       GROUP BY c.id, uc.position
-       ORDER BY uc.position ASC`,
-      [userId]
-    );
-    res.json({ cards: cardsResult.rows });
-  } catch (error) {
-    console.error('Error fetching user cards:', error);
-    res.status(500).json({ error: 'Internal server error' });
-  }
-});
+router.use(verifyToken);
 
-// Add a card to the user's saved collection
-router.post('/', verifyToken, async (req, res) => {
-  const { card_id } = req.body;
-  const user_id = req.user?.id;
+// Cards saved by the signed-in user, in their chosen order
+router.get('/', asyncHandler(async (req, res) => {
+  const result = await pool.query(
+    `SELECT c.*, uc.position, COALESCE(json_agg(row_to_json(cr)) FILTER (WHERE cr.id IS NOT NULL), '[]') AS rewards
+     FROM cards c
+     JOIN user_cards uc ON c.id = uc.card_id
+     LEFT JOIN card_rewards cr ON c.id = cr.card_id
+     WHERE uc.user_id = $1
+     GROUP BY c.id, uc.position
+     ORDER BY uc.position ASC`,
+    [req.user.id]
+  );
+  res.json({ cards: result.rows });
+}));
 
-  if (!card_id || !user_id) {
-    return res.status(400).json({ error: 'Missing card_id or user_id' });
+// Add a card to the end of the user's collection
+router.post('/', asyncHandler(async (req, res) => {
+  const { card_id: cardId } = req.body;
+  if (!isUuid(cardId)) {
+    return res.status(400).json({ success: false, message: 'A valid card_id is required' });
   }
 
-  try {
-    // Get the next position for this user
-    const maxPositionResult = await pool.query(
-      'SELECT COALESCE(MAX(position), -1) + 1 as next_position FROM user_cards WHERE user_id = $1',
-      [user_id]
-    );
-    const nextPosition = maxPositionResult.rows[0].next_position;
+  const alreadySaved = () =>
+    res.status(409).json({ success: false, message: 'Card is already in your collection' });
 
-    await pool.query(
-      'INSERT INTO user_cards (user_id, card_id, position) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING',
-      [user_id, card_id, nextPosition]
+  try {
+    const result = await pool.query(
+      `INSERT INTO user_cards (user_id, card_id, position)
+       SELECT $1::uuid, $2::uuid,
+              (SELECT COALESCE(MAX(position), -1) + 1 FROM user_cards WHERE user_id = $1::uuid)
+       WHERE NOT EXISTS (
+         SELECT 1 FROM user_cards WHERE user_id = $1::uuid AND card_id = $2::uuid
+       )
+       RETURNING id`,
+      [req.user.id, cardId]
     );
+    if (result.rows.length === 0) return alreadySaved();
     res.json({ success: true });
   } catch (error) {
-    console.error('Error adding card to user:', error);
-    res.status(500).json({ error: 'Internal server error' });
+    if (error.code === UNIQUE_VIOLATION) return alreadySaved();
+    if (error.code === FOREIGN_KEY_VIOLATION) {
+      return res.status(404).json({ success: false, message: 'Card not found' });
+    }
+    throw error;
   }
-});
+}));
 
-// Update card positions (for drag and drop reordering)
-router.put('/reorder', verifyToken, async (req, res) => {
+// Save a new card order
+router.put('/reorder', asyncHandler(async (req, res) => {
   const { cardOrders } = req.body;
-  const userId = req.user?.id;
-
-  if (!userId) {
-    return res.status(401).json({ error: 'Unauthorized' });
+  const valid =
+    Array.isArray(cardOrders) &&
+    cardOrders.every((order) => isUuid(order?.cardId) && Number.isInteger(order.position));
+  if (!valid) {
+    return res.status(400).json({ success: false, error: 'Invalid cardOrders format' });
   }
 
-  if (!cardOrders || !Array.isArray(cardOrders)) {
-    return res.status(400).json({ error: 'Invalid cardOrders format' });
+  await pool.query(
+    `UPDATE user_cards AS uc
+     SET position = o.position
+     FROM unnest($2::uuid[], $3::int[]) AS o(card_id, position)
+     WHERE uc.user_id = $1 AND uc.card_id = o.card_id`,
+    [req.user.id, cardOrders.map((o) => o.cardId), cardOrders.map((o) => o.position)]
+  );
+  res.json({ success: true });
+}));
+
+// Remove a card and close the gap it leaves in the order
+router.delete('/:cardId', asyncHandler(async (req, res) => {
+  const { cardId } = req.params;
+  if (!isUuid(cardId)) {
+    return res.status(400).json({ success: false, error: 'Invalid card ID format' });
   }
 
-  try {
-    // Begin transaction
-    await pool.query('BEGIN');
-
-    // Update each card's position
-    for (const { cardId, position } of cardOrders) {
-      await pool.query(
-        'UPDATE user_cards SET position = $1 WHERE user_id = $2 AND card_id = $3',
-        [position, userId, cardId]
-      );
-    }
-
-    await pool.query('COMMIT');
-    res.json({ success: true });
-  } catch (error) {
-    await pool.query('ROLLBACK');
-    console.error('Error updating card positions:', error);
-    res.status(500).json({ error: 'Internal server error' });
-  }
-});
-
-// Remove a card from the user's saved collection
-router.delete('/:cardId', verifyToken, async (req, res) => {
-  try {
-    const userId = req.user?.id;
-    const { cardId } = req.params;
-
-    if (!userId) {
-      return res.status(401).json({ success: false, error: 'Unauthorized' });
-    }
-
-    if (!cardId) {
-      return res.status(400).json({ success: false, error: 'Card ID is required' });
-    }
-
-    // Validate UUID format
-    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-    if (!uuidRegex.test(cardId)) {
-      return res.status(400).json({ success: false, error: 'Invalid card ID format' });
-    }
-
-    // Begin transaction to handle deletion and position updates
-    await pool.query('BEGIN');
-
-    // Get the position of the card being deleted
-    const cardToDelete = await pool.query(
-      'SELECT position FROM user_cards WHERE user_id = $1 AND card_id = $2',
-      [userId, cardId]
+  const removed = await withTransaction(async (client) => {
+    const result = await client.query(
+      'DELETE FROM user_cards WHERE user_id = $1 AND card_id = $2 RETURNING position',
+      [req.user.id, cardId]
     );
+    if (result.rows.length === 0) return false;
 
-    if (cardToDelete.rows.length === 0) {
-      await pool.query('ROLLBACK');
-      return res.status(404).json({ success: false, error: 'Card not found in user collection' });
-    }
-
-    const deletedPosition = cardToDelete.rows[0].position;
-
-    // Delete the card
-    await pool.query('DELETE FROM user_cards WHERE user_id = $1 AND card_id = $2', [userId, cardId]);
-
-    // Update positions of remaining cards (shift down cards that had higher positions)
-    await pool.query(
+    await client.query(
       'UPDATE user_cards SET position = position - 1 WHERE user_id = $1 AND position > $2',
-      [userId, deletedPosition]
+      [req.user.id, result.rows[0].position]
     );
+    return true;
+  });
 
-    await pool.query('COMMIT');
-    res.json({ success: true, message: 'Card successfully removed' });
-  } catch (error) {
-    await pool.query('ROLLBACK');
-    console.error('Error deleting user card:', error);
-    res.status(500).json({ success: false, error: 'Internal server error' });
+  if (!removed) {
+    return res.status(404).json({ success: false, error: 'Card not found in user collection' });
   }
-});
+  res.json({ success: true, message: 'Card successfully removed' });
+}));
 
 module.exports = router;
