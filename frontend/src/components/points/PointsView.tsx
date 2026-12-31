@@ -111,7 +111,7 @@ export default function PointsView() {
       {error && <p role="alert" className="mt-4 text-danger">{error}</p>}
 
       <h2 className="mb-5 mt-12 text-2xl font-semibold tracking-tight">Bank points</h2>
-      <div className="grid items-start gap-5 md:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-5 md:grid-cols-2">
         {banks.map((program) => <BankProgram key={program.id} program={program} />)}
       </div>
 
@@ -119,7 +119,7 @@ export default function PointsView() {
       <p className="mb-5 mt-2 text-muted">
         Used for cards that earn them, and when you transfer bank points to them.
       </p>
-      <div className="grid items-start gap-5 md:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-5 md:grid-cols-2">
         {(['airline', 'hotel'] as const).map((kind) => (
           <section key={kind} className="rounded-3xl border bg-surface p-5 sm:p-6">
             <h3 className="mb-3 text-lg font-semibold">{kind === 'airline' ? 'Airlines' : 'Hotels'}</h3>
