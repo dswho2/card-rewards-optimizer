@@ -11,7 +11,7 @@ import CardPointsControl from '@/components/points/CardPointsControl';
 import TiltCard from '@/components/TiltCard';
 import { Button } from '@/components/ui/button';
 import { usePoints } from '@/contexts/PointsContext';
-import { cardColor, cardHref, categoryLabel, formatCents, formatFee, shortName, type CategoryPick } from '@/lib/cards';
+import { cardColor, cardHref, categoryInText, formatCents, formatFee, listInText, shortName, type CategoryPick } from '@/lib/cards';
 import { cn } from '@/lib/utils';
 import type { Card } from '@/types';
 import BonusSettings from './BonusSettings';
@@ -26,6 +26,20 @@ interface CardViewProps {
   onRemove?: (card: Card) => void;
 }
 
+/** Categories where this card is the only best one, and those where others match it, by who they are. */
+function standing(card: Card, picks: CategoryPick[]) {
+  const bestFor: string[] = [];
+  const ties = new Map<string, string[]>();
+  for (const { category, winners } of picks) {
+    if (!winners.some((winner) => winner.card.id === card.id && winner.rate > 1)) continue;
+    const others = winners.filter((winner) => winner.card.id !== card.id);
+    const group = listInText(others.map((winner) => shortName(winner.card.name)));
+    if (others.length === 0) bestFor.push(categoryInText(category));
+    else ties.set(group, [...(ties.get(group) ?? []), categoryInText(category)]);
+  }
+  return { bestFor, ties: [...ties] };
+}
+
 /** One card at full size, with everything about it that can be set. */
 export default function CardView({ card, cards, picks, onRemove }: CardViewProps) {
   const router = useRouter();
@@ -34,7 +48,7 @@ export default function CardView({ card, cards, picks, onRemove }: CardViewProps
   const name = shortName(card.name);
   const points = values?.cards[card.id];
   const program = values?.programs.find((p) => p.id === points?.program);
-  const bestFor = picks.filter((pick) => pick.card.id === card.id && pick.rate > 1);
+  const { bestFor, ties } = standing(card, picks);
 
   // Keeps this card in sight when there are more than fit across
   useEffect(() => {
@@ -107,11 +121,18 @@ export default function CardView({ card, cards, picks, onRemove }: CardViewProps
         <div className="min-w-0">
           <h1 className="text-4xl font-semibold tracking-tight">{name}</h1>
           <p className="mt-2 text-lg text-muted">{card.issuer}, {formatFee(card.annual_fee).toLowerCase()}</p>
-          {bestFor.length > 0 && (
-            <p className="mt-4">
-              <span className="text-muted">Your best card for </span>
-              {bestFor.map((pick) => categoryLabel(pick.category).toLowerCase()).join(', ')}
-            </p>
+          {bestFor.length + ties.length > 0 && (
+            <div className="mt-4 space-y-1">
+              {bestFor.length > 0 && (
+                <p><span className="text-muted">Your best card for </span>{listInText(bestFor)}</p>
+              )}
+              {ties.map(([others, categories]) => (
+                <p key={others}>
+                  <span className="text-muted">Tied for best on </span>{listInText(categories)}
+                  <span className="text-muted"> with </span>{others}
+                </p>
+              ))}
+            </div>
           )}
 
           <section className="mt-8 rounded-3xl border bg-surface p-5 sm:p-6">

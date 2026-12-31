@@ -225,20 +225,29 @@ export function rateFor(card: Card, category: string, settings: CardSettings, po
   return Math.max(portal ? 0 : 1, ...rates);
 }
 
+/** Names in a sentence: "A, B, and C". */
+export const listInText = (names: string[], type: Intl.ListFormatType = 'conjunction') =>
+  new Intl.ListFormat('en-US', { type }).format(names);
+
 /** Percent back: points earned times what each is worth. */
 export const percentBack = (rate: number, centsPerPoint: number) =>
   Math.round(rate * centsPerPoint * 100) / 100;
 
-export interface CategoryPick {
-  category: string;
+interface RatedCard {
   card: Card;
   rate: number;
   percent: number;
-  /** Set when booking through a card's travel portal beats every direct rate. */
-  portal: { card: Card; rate: number; percent: number } | null;
 }
 
-/** The card to use for each category. Ties go to the card listed first. */
+export interface CategoryPick {
+  category: string;
+  /** The best card, or every card tied for best, in the user's order. */
+  winners: RatedCard[];
+  /** Set when booking through a card's travel portal beats every direct rate. */
+  portal: RatedCard | null;
+}
+
+/** The cards to use for each category. */
 export function pickCards(
   cards: Card[],
   categories: string[],
@@ -247,18 +256,19 @@ export function pickCards(
 ): CategoryPick[] {
   if (cards.length === 0) return [];
 
-  const best = (category: string, portal: boolean) =>
-    cards
-      .map((card) => {
-        const rate = rateFor(card, category, settings, portal);
-        return { card, rate, percent: percentBack(rate, centsPerPoint(card.id)) };
-      })
-      .reduce((top, option) => (option.percent > top.percent ? option : top));
+  const best = (category: string, portal: boolean) => {
+    const options = cards.map((card) => {
+      const rate = rateFor(card, category, settings, portal);
+      return { card, rate, percent: percentBack(rate, centsPerPoint(card.id)) };
+    });
+    const top = Math.max(...options.map((option) => option.percent));
+    return options.filter((option) => option.percent === top);
+  };
 
   return categories.map((category) => {
-    const direct = best(category, false);
-    const portal = best(category, true);
-    return { category, ...direct, portal: portal.percent > direct.percent ? portal : null };
+    const winners = best(category, false);
+    const [portal] = best(category, true);
+    return { category, winners, portal: portal.percent > winners[0].percent ? portal : null };
   });
 }
 

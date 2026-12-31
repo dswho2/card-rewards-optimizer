@@ -8,7 +8,7 @@ import CardArt from '@/components/CardArt';
 import CategoryIcon from '@/components/CategoryIcon';
 import { usePoints } from '@/contexts/PointsContext';
 import { useCardSettings } from '@/hooks/useCardSettings';
-import { cardHref, categoryInText, categoryLabel, formatPercent, shortName, type CategoryPick } from '@/lib/cards';
+import { cardHref, categoryInText, categoryLabel, formatPercent, listInText, shortName, type CategoryPick } from '@/lib/cards';
 import { cn } from '@/lib/utils';
 import { usePreferences } from '@/store/usePreferences';
 import type { Card } from '@/types';
@@ -232,13 +232,9 @@ const nameOf = (cards: Card[], id: string) => {
   return card ? shortName(card.name) : '';
 };
 
-const list = (names: string[], word: string) => new Intl.ListFormat('en-US', {
-  type: word === 'or' ? 'disjunction' : 'conjunction',
-}).format(names);
-
 const summary = (row: MapRow, cards: Card[]) =>
   row.winners.length > 0
-    ? `use ${list(row.winners.map((id) => nameOf(cards, id)), 'or')} for ${formatPercent(row.percents.get(row.winners[0]) ?? 0)} back.`
+    ? `use ${listInText(row.winners.map((id) => nameOf(cards, id)), 'disjunction')} for ${formatPercent(row.percents.get(row.winners[0]) ?? 0)} back.`
     : 'none of your cards pays a real bonus.';
 
 interface ReadoutProps extends Omit<RewardMapProps, 'onReorder'> {
@@ -261,11 +257,18 @@ function Readout({ rows, cards, picks, row, cardId }: ReadoutProps) {
     );
   }
   if (cardId) {
-    const best = rows.filter((other) => other.winners.includes(cardId)).map((other) => categoryInText(other.category));
+    const wins = rows.filter((other) => other.winners.includes(cardId));
+    const named = (group: MapRow[]) => listInText(group.map((other) => categoryInText(other.category)));
+    const alone = wins.filter((other) => other.winners.length === 1);
+    const tied = wins.filter((other) => other.winners.length > 1);
+    const standing = [
+      alone.length > 0 && `your best card for ${named(alone)}`,
+      tied.length > 0 && `tied for best on ${named(tied)}`,
+    ].filter(Boolean).join(', and ');
     return (
       <p className="text-muted">
         <span className="font-semibold text-foreground">{nameOf(cards, cardId)}:</span>{' '}
-        {best.length > 0 ? `your best card for ${list(best, 'and')}.` : 'never your best card in these categories.'}
+        {standing || 'never your best card in these categories'}.
       </p>
     );
   }
