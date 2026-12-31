@@ -11,7 +11,7 @@ Type "dinner with friends, $120" and it works out the spending category, applies
 ## Highlights
 
 - **Built a rewards engine that compares cards by value, not by multiplier.** It handles rotating quarterly categories, choose-your-own categories, spending caps, store-only rates, partner offers, travel portal rates and offer dates.
-- **Modeled 24 points programs** (4 bank, 14 airline, 6 hotel) with transfer partners and ratios, so 4x on one card can be compared fairly with 3x on another. Every value can be changed per program or per card.
+- **Modeled 25 points programs** (5 bank, 14 airline, 6 hotel) with transfer partners and ratios, so 4x on one card can be compared fairly with 3x on another. Every value can be changed per program or per card.
 - **Designed a tiered text classifier** that settles clear purchases with fast local matching, and only calls vector search or a language model when it is unsure. It works fully with no AI keys at all.
 - **Built an interactive 3D chart in Three.js** with custom projection and hit testing, drag to reorder, light and dark themes, and a layout for phones. The 3D code is only downloaded when someone opens it.
 - **Curated a dataset of 59 cards and 248 reward rules** across Chase, Capital One, American Express, Bank of America and Wells Fargo, last checked in December 2026.

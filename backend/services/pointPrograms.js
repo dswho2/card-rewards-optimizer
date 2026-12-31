@@ -4,7 +4,7 @@
 // Airline and hotel values are in cents per point: the lower of two published December 2026
 // valuations (Upgraded Points and One Mile at a Time; The Points Guy for ANA). Bank points
 // have no value of their own. By default they are worth what they fetch without transferring
-// them: 1 cent, as cash back at Chase and on travel at Amex and Capital One, whose cash back
+// them: 1 cent, as cash back at Chase and Wells Fargo and on travel at Amex and Capital One, whose cash back
 // pays less. Picking a transfer partner changes that. Users can change every one.
 
 /** The most valuable option in the program's list. */
@@ -52,6 +52,15 @@ const PROGRAMS = {
       transfer('emirates', 0.75), transfer('wyndham'), transfer('choice'),
     ],
   },
+  wellsfargo: {
+    name: 'Wells Fargo Rewards',
+    kind: 'bank',
+    options: [
+      cash(1), best, custom,
+      transfer('flyingblue'), transfer('avios'), transfer('virgin'), transfer('jetblue'),
+      transfer('avianca'), transfer('cathay'), transfer('choice', 2), transfer('wyndham', 2),
+    ],
+  },
   bofa: { name: 'Bank of America points', kind: 'bank', options: [typical(1)] },
   aeroplan: { name: 'Air Canada Aeroplan', kind: 'airline', options: [typical(1.4)] },
   ana: { name: 'ANA Mileage Club', kind: 'airline', options: [typical(1.3)] },
@@ -87,6 +96,9 @@ const CARD_PROGRAMS = [
   { card: /delta/i, program: 'delta' },
   { card: /platinum card|american express (gold|green)/i, program: 'amex' },
   { card: /bank of america (travel|premium)/i, program: 'bofa' },
+  { card: /choice privileges/i, program: 'choice' },
+  { card: /autograph/i, program: 'wellsfargo' },
+  { card: /active cash|signify/i, program: 'wellsfargo', needs: /autograph/i, needsName: 'an Autograph card' },
   { card: /venture|spark .*miles/i, program: 'capitalone' },
   { card: /savor|quicksilver|spark .*cash/i, program: 'capitalone', needs: /venture|spark .*miles/i, needsName: 'a Venture, VentureOne or Spark Miles card' },
 ];

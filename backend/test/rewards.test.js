@@ -127,6 +127,16 @@ test('bank points default to 1 cent, and best value is the highest option listed
   }
 });
 
+test('Wells Fargo points and Choice points have their own values', () => {
+  const value = (name, redeem = {}) => valueCard({ id: 'x', name }, [name], cleanSettings({ redeem })).centsPerPoint;
+  assert.equal(value('Choice Privileges Select Mastercard'), 0.6);
+  assert.equal(value('Wells Fargo Autograph'), 1);
+  assert.equal(value('Wells Fargo Autograph Journey', { wellsfargo: 'choice' }), 1.2);
+  assert.equal(value('Wells Fargo Active Cash', { wellsfargo: 'choice' }), 1);
+  const paired = valueCard({ id: 'x', name: 'Wells Fargo Active Cash' }, ['Wells Fargo Autograph'], cleanSettings({ redeem: { wellsfargo: 'choice' } }));
+  assert.equal(paired.centsPerPoint, 1.2);
+});
+
 test("a card's own points value wins over its program's", () => {
   const gold = { id: 'gold', name: 'American Express Gold Card' };
   const platinum = { id: 'platinum', name: 'The Platinum Card' };
