@@ -1,563 +1,219 @@
 # Card Rewards Optimizer
 
-> **Full-stack credit card optimization system with hybrid AI categorization and real-time portfolio analysis**
+**A full-stack web app that tells you which of your credit cards to use for any purchase, in dollars back.**
 
-Technical implementation featuring Express.js API with PostgreSQL, Next.js 15 frontend, and multi-layered AI categorization using Pinecone vector database (384 dimensions, cosine similarity, llama-text-embed-v2) with OpenAI GPT-3.5-turbo fallback.
+Type "dinner with friends, $120" and it works out the spending category, applies every card's real earning rules, prices the points at what they are worth to you, and ranks your wallet.
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-card--optimizer.vercel.app-blue?style=for-the-badge&logo=vercel)](https://card-optimizer.vercel.app)
-[![Backend API](https://img.shields.io/badge/API-Backend%20Live-green?style=for-the-badge&logo=nodejs)](https://card-rewards-optimizer-backend.vercel.app)
+**[Live site](https://card-optimizer.vercel.app)** · Next.js 15 · React 19 · TypeScript · Tailwind CSS 4 · Three.js · Node.js · Express · PostgreSQL · Vercel
 
-![FrontPage](./frontend/public/card-rewards-optimizer.png)
-![Results](./frontend/public/card-rewards-results.png)
-![Discover](./frontend/public/discover-cards.png)
-![MyCards](./frontend/public/my-cards.png)
-![Visualizer](./frontend/public/visualizer.png)
+![Recommendation for a $120 dinner, showing Amex Gold earning $6.72 back](docs/screenshots/ask-result.webp)
 
-## 🛠️ **Technical Implementation**
+## Highlights
 
-### **🧠 Hybrid Purchase Categorization System**
-- **3-Layer Fallback Architecture**: Keyword matching → Semantic search via Pinecone → OpenAI GPT-3.5-turbo
-- **Pinecone Vector Database**: 384-dimensional embeddings using llama-text-embed-v2 model with cosine similarity metric
-- **Cost Optimization**: Smart fallback reduces OpenAI API costs by 80% through intelligent pre-filtering
-- **Merchant Pattern Matching**: Direct regex patterns for common merchants (AMZN→Online, UBER→Travel, etc.)
+- **Built a rewards engine that compares cards by value, not by multiplier.** It handles rotating quarterly categories, choose-your-own categories, spending caps, store-only rates, partner offers, travel portal rates and offer dates.
+- **Modeled 24 points programs** (4 bank, 14 airline, 6 hotel) with transfer partners and ratios, so 4x on one card can be compared fairly with 3x on another. Every value can be changed per program or per card.
+- **Designed a tiered text classifier** that settles clear purchases with fast local matching, and only calls vector search or a language model when it is unsure. It works fully with no AI keys at all.
+- **Built an interactive 3D chart in Three.js** with custom projection and hit testing, drag to reorder, light and dark themes, and a layout for phones. The 3D code is only downloaded when someone opens it.
+- **Curated a dataset of 51 cards and 214 reward rules** across Chase, Capital One, American Express and Bank of America, last checked in December 2026.
+- **Made live data updates safe.** The import tool previews changes by default, writes a backup, and applies everything in one transaction, without breaking the cards people have saved.
+- **Set up a one-command local environment** that runs the whole API on an in-memory Postgres, with no accounts or keys. The automated tests run on the same setup.
 
-### **📊 Real-Time Portfolio Analysis Engine**
-- **Gap Detection Algorithm**: Compares user's best rate per category against market-leading rates with 1%+ improvement threshold
-- **Multi-Factor Ranking**: Weighted scoring (effective rate 40%, simplicity 20%, remaining cap 20%, annual fee impact 20%)
-- **PostgreSQL Optimization**: Custom indexes on `card_rewards(category, multiplier DESC)` for fast queries
-- **Dynamic Cap Calculation**: Real-time spending cap tracking with time-based reward periods
+## Tour
 
-### **💳 Advanced Card Management with dnd-kit**
-- **React DnD Integration**: @dnd-kit/core with touch support and accessibility features
-- **Optimistic Updates**: Zustand state management with immediate UI feedback
-- **Database Transactions**: Atomic operations for card reordering and batch updates
-- **Real-time Validation**: express-validator with TypeScript interface enforcement
+### Ask
 
-### **🔐 Production Security Implementation**
-- **JWT Authentication**: HS256 signing with bcryptjs password hashing (salt rounds: 12)
-- **CORS Configuration**: Whitelist-based origin control for production domains
-- **SQL Injection Protection**: Parameterized queries with pg library
-- **Input Sanitization**: express-validator with custom sanitization rules
+Describe a purchase, or tap a shortcut. The background picks up the color of the winning card, and a wrongly guessed category can be changed from a menu.
 
-## 🏗️ **Architecture Overview**
+![Home page with a search box above a fan of the user's cards](docs/screenshots/ask.webp)
 
-### **Technology Stack**
+### My cards
 
-**Frontend** ([Next.js 15](frontend/README.md))
-- **Framework**: Next.js 15.1.0 with App Router and React 19
-- **Language**: TypeScript 5.3 with strict mode and proper interface definitions
-- **Styling**: Tailwind CSS v4.0.0-alpha with JIT compilation and CSS-in-JS
-- **State Management**: Zustand 5.0 for client state + React Context for auth
-- **UI Components**: Custom component library with @dnd-kit/core 6.0
+Add, remove and drag cards into your preferred order.
 
-**Backend** ([Express.js](backend/README.md))
-- **Framework**: Express.js 4.18 with TypeScript compilation target ES2022
-- **Database**: PostgreSQL 15 via Vercel Postgres with connection pooling
-- **Vector Search**: Pinecone serverless index (384 dims, cosine metric, llama-text-embed-v2)
-- **AI Integration**: OpenAI API v4 with GPT-3.5-turbo and text-embedding-3-small
-- **Authentication**: JWT with HS256 + bcryptjs 2.4 (12 salt rounds)
-- **Deployment**: Vercel Edge Functions with 1GB memory limit
+![Grid of six saved cards with fees and top rates](docs/screenshots/my-cards.webp)
 
-### **System Architecture**
+### Which card to use, at a glance
 
+Two views of the same data show the best card for each category. Point at a category to compare every card, or click it to sort by that category.
+
+| 3D | Lights |
+| --- | --- |
+| ![3D bar chart of cards by category](docs/screenshots/map-3d.webp) | ![Grid of glowing dots of cards by category](docs/screenshots/map-lights.webp) |
+
+### Card details
+
+Each card has its own page with everything it earns, converted to a percentage using your points values.
+
+![Sapphire Reserve details with its point value and earning rates](docs/screenshots/card.webp)
+
+### Discover
+
+Finds the categories where your wallet is weakest and the cards that would improve it. The full catalog can be searched and filtered by bank, fee and category.
+
+| Where you could earn more | All cards |
+| --- | --- |
+| ![Current and possible rates by category](docs/screenshots/discover.webp) | ![Searchable catalog of 51 cards](docs/screenshots/browse.webp) |
+
+### Points
+
+Choose how you plan to use each kind of points, or type in your own value. Every recommendation follows.
+
+![Editable values for each points program](docs/screenshots/points.webp)
+
+### Phones and light mode
+
+| Ask | 3D | Discover | Points |
+| --- | --- | --- | --- |
+| ![Recommendation on a phone](docs/screenshots/phone-ask.webp) | ![3D chart on a phone](docs/screenshots/phone-map.webp) | ![Discover on a phone](docs/screenshots/phone-discover.webp) | ![Points on a phone](docs/screenshots/phone-points.webp) |
+
+| Recommendation, light | 3D, light |
+| --- | --- |
+| ![Recommendation in light mode](docs/screenshots/ask-result-light.webp) | ![3D chart in light mode](docs/screenshots/map-3d-light.webp) |
+
+## Architecture
+
+```mermaid
+flowchart LR
+  UI["Next.js app<br/>React, Zustand, Three.js"] -->|"REST + JWT"| API["Express API"]
+  API --> CAT["Categorizer"]
+  API --> ENG["Rewards engine"]
+  API --> GAP["Portfolio analyzer"]
+  GAP --> ENG
+  ENG --> PTS["Points values"]
+  API --> DB[("PostgreSQL")]
+  CAT -.->|"when unsure"| PC["Pinecone vector search"]
+  CAT -.->|"last resort"| OA["OpenAI"]
 ```
-┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
-│   Frontend      │    │    Backend      │    │   AI Services   │
-│   (Next.js 15)  │    │  (Express.js)   │    │                 │
-│                 │    │                 │    │                 │
-│ • App Router    │◄──►│ • REST API      │◄──►│ • OpenAI v4 API │
-│ • TypeScript 5.3│    │ • PostgreSQL 15 │    │ • Pinecone Index│
-│ • Tailwind v4   │    │ • JWT HS256     │    │   (384-dim)     │
-│ • Zustand 5.0   │    │ • Validation    │    │ • Cosine Metric │
-│ • dnd-kit 6.0   │    │ • Connection    │    │ • llama-embed-v2│
-│                 │    │   Pooling       │    │                 │
-└─────────────────┘    └─────────────────┘    └─────────────────┘
+
+| Layer | Technology |
+| --- | --- |
+| Frontend | Next.js 15 (App Router), React 19, TypeScript in strict mode, Tailwind CSS 4, Zustand, Motion, Three.js, dnd-kit |
+| Backend | Node.js, Express, PostgreSQL through `pg`, express-validator, JWT, bcrypt |
+| Optional AI | Pinecone with hosted `llama-text-embed-v2` embeddings, OpenAI `gpt-3.5-turbo` |
+| Testing | Node's built-in test runner, Supertest, PGlite (Postgres in memory) |
+| Hosting | Vercel for both apps, Neon Postgres, Vercel Blob for card images |
+
+## Engineering details
+
+### Turning a description into a category
+
+[`categoryService.js`](backend/services/categoryService.js) goes from cheapest to most expensive and stops as soon as it is confident:
+
+1. **Cache.** Repeated descriptions are answered from memory.
+2. **Keyword and merchant scoring.** Whole-word matches are weighted by context, and competing categories lower the confidence. A score of 0.8 or more is accepted.
+3. **Vector search.** Below 0.7, Pinecone finds the closest known descriptions.
+4. **Language model.** OpenAI is asked only if vector search is unavailable and confidence is below 0.6.
+
+If an outside service is missing or fails, the keyword result is used, so a recommendation never depends on one.
+
+### Ranking cards by value
+
+[`rewardCalculator.js`](backend/services/rewardCalculator.js) and [`rewardRules.js`](backend/services/rewardRules.js) reduce each card to one comparable number:
+
+```text
+percent back = points per dollar × cents per point
 ```
 
-## 🚀 **Quick Start**
+- A capped rate is blended with the base rate for the part of a purchase above the cap.
+- Rotating categories count only once the user has activated them.
+- Store-only rates count only when the purchase names that store.
+- Portal rates are shown separately and never decide the ranking, because they only apply to travel booked through the bank.
+- Some cash back cards earn transferable points only when paired with another card, so their value depends on the rest of the wallet.
 
-### **Prerequisites**
-- Node.js 18+
-- PostgreSQL database
-- OpenAI API key (optional, for LLM fallback)
-- Pinecone API key (optional, for semantic search)
+The portfolio analyzer uses the same rules, so Discover and Ask agree with each other.
 
-### **1. Clone Repository**
+### The 3D chart
+
+[`frontend/src/components/cards/map`](frontend/src/components/cards/map) keeps geometry, projection and hit testing in plain functions, separate from the Three.js scene and the React component. Pointing is tested against each bar at full height, so the selection does not flicker while bars move. Labels are ordinary HTML placed over the canvas, which keeps the text sharp.
+
+### Security and data integrity
+
+- Passwords are hashed with bcrypt and sessions use signed tokens that last 7 days.
+- Users are identified from the token, never from the request body.
+- SQL is parameterized, purchase input is validated, and cross-origin requests are limited to known sites.
+- Changes with several steps, such as reordering a wallet, run in a single database transaction.
+
+## API
+
+| Method | Route | Purpose | Sign-in |
+| --- | --- | --- | --- |
+| `POST` | `/api/signup` | Create an account | No |
+| `POST` | `/api/login` | Get a session token | No |
+| `POST` | `/api/recommend-card` | Rank cards for a purchase | Optional |
+| `POST` | `/api/point-values` | List points programs and their values | Optional |
+| `GET` | `/api/cards` | Search the card catalog | No |
+| `POST` | `/api/cards/analyze-portfolio` | Find gaps and cards that fill them | Yes |
+| `GET` `POST` | `/api/user-cards` | List or add saved cards | Yes |
+| `PUT` | `/api/user-cards/reorder` | Save a new order | Yes |
+| `DELETE` | `/api/user-cards/:cardId` | Remove a saved card | Yes |
+
+Visitors who are not signed in get a sample wallet of five cards.
+
+## Run it locally
+
+You need Node.js 20 or newer. No database or API keys are required.
+
 ```bash
-git clone https://github.com/your-username/card-rewards-optimizer.git
+git clone https://github.com/dswho2/card-rewards-optimizer.git
 cd card-rewards-optimizer
-```
 
-### **2. Backend Setup**
-```bash
+# Terminal 1: API with an in-memory database, on http://localhost:4000
 cd backend
-
-# Install dependencies
 npm install
+npm run dev:local
 
-# Set up environment variables
-cp .env.example .env
-# Edit .env with your database credentials
-
-# Start development server
-node index.js
-```
-
-### **3. Frontend Setup**
-```bash
+# Terminal 2: site, on http://localhost:3000
 cd frontend
-
-# Install dependencies
 npm install
-
-# Set up environment variables
-cp .env.example .env.local
-# Edit .env.local with API URLs
-
-# Start development server
 npm run dev
 ```
 
-### **4. Access Application**
-- **Frontend**: http://localhost:3000
-- **Backend**: http://localhost:4000
+Data in this mode is cleared when the API stops.
 
-## 💎 **Core Algorithms & Implementation Details**
+<details>
+<summary><strong>Use your own Postgres database</strong></summary>
 
-### **Hybrid Categorization System**
-```javascript
-// 3-layer categorization pipeline with cost optimization
-async categorize(description) {
-  // Layer 1: Keyword matching with merchant patterns
-  const keywordResult = this.enhancedKeywordMatch(description);
-  if (keywordResult.confidence > 0.8) return keywordResult;
-
-  // Layer 2: Pinecone semantic search
-  const embedding = await openai.embeddings.create({
-    model: "text-embedding-3-small",
-    input: description
-  });
-
-  const matches = await pineconeIndex.query({
-    vector: embedding.data[0].embedding,
-    topK: 1,
-    metric: "cosine"
-  });
-
-  if (matches.score > 0.85) return semanticResult;
-
-  // Layer 3: OpenAI GPT-3.5-turbo fallback
-  return await this.openaiClassify(description);
-}
-```
-
-**Performance & Cost Metrics:**
-- **Layer 1**: Keyword matching ($0 cost)
-- **Layer 2**: Pinecone semantic search ($0.0001/query)
-- **Layer 3**: OpenAI classification ($0.002/query)
-
-### **Portfolio Analysis Engine**
-```javascript
-// Real-time gap detection with PostgreSQL optimization
-async analyzePortfolioGaps(userCardIds) {
-  const query = `
-    WITH user_rates AS (
-      SELECT DISTINCT category, MAX(multiplier) as user_best
-      FROM card_rewards cr
-      JOIN user_cards uc ON cr.card_id = uc.card_id
-      WHERE uc.user_id = $1
-      GROUP BY category
-    ),
-    market_rates AS (
-      SELECT category, MAX(multiplier) as market_best
-      FROM card_rewards
-      WHERE start_date <= NOW() AND (end_date IS NULL OR end_date >= NOW())
-      GROUP BY category
-    )
-    SELECT mr.category,
-           COALESCE(ur.user_best, 1.0) as user_rate,
-           mr.market_best,
-           (mr.market_best - COALESCE(ur.user_best, 1.0)) as improvement
-    FROM market_rates mr
-    LEFT JOIN user_rates ur ON mr.category = ur.category
-    WHERE (mr.market_best - COALESCE(ur.user_best, 1.0)) >= 1.0
-    ORDER BY improvement DESC;
-  `;
-
-  return await pool.query(query, [userId]);
-}
-```
-
-### **Multi-Factor Ranking Algorithm**
-```typescript
-// Weighted scoring system for card recommendations
-interface RankingFactors {
-  effectiveRate: number;      // 40% weight - actual reward rate after caps
-  simplicity: number;         // 20% weight - portal/activation requirements
-  remainingCap: number;       // 20% weight - available spending capacity
-  annualFeeImpact: number;    // 20% weight - fee amortization
-}
-
-function calculateRankingScore(card: Card, amount: number, userSpending: SpendingData) {
-  const effectiveRate = calculateEffectiveRate(card, amount, userSpending);
-  const simplicity = card.rewards.portal_only ? 0.7 : 1.0;
-  const remainingCap = calculateRemainingCap(card, userSpending);
-  const feeImpact = calculateAnnualFeeImpact(card.annual_fee, amount);
-
-  return (
-    effectiveRate * 0.4 +
-    simplicity * 0.2 +
-    remainingCap * 0.2 +
-    feeImpact * 0.2
-  );
-}
-```
-
-## 📊 **Database Schema & Optimizations**
-
-### **Core Tables with Advanced Features**
-```sql
--- Cards table with comprehensive metadata
-CREATE TABLE cards (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  name VARCHAR(255) NOT NULL,
-  issuer VARCHAR(100) NOT NULL,
-  network VARCHAR(50) NOT NULL CHECK (network IN ('Visa', 'Mastercard', 'Amex', 'Discover')),
-  annual_fee INTEGER DEFAULT 0 CHECK (annual_fee >= 0),
-  image_url TEXT,
-  created_at TIMESTAMP DEFAULT NOW(),
-  updated_at TIMESTAMP DEFAULT NOW()
-);
-
--- Complex reward structures with time-based logic
-CREATE TABLE card_rewards (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  card_id UUID REFERENCES cards(id) ON DELETE CASCADE,
-  category VARCHAR(50) NOT NULL,
-  multiplier DECIMAL(4,2) NOT NULL CHECK (multiplier >= 0),
-  cap INTEGER CHECK (cap IS NULL OR cap > 0),
-  portal_only BOOLEAN DEFAULT false,
-  start_date DATE,
-  end_date DATE,
-  notes TEXT,
-  CONSTRAINT valid_date_range CHECK (start_date IS NULL OR end_date IS NULL OR start_date <= end_date)
-);
-
--- User management with bcryptjs integration
-CREATE TABLE users (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  username VARCHAR(50) UNIQUE NOT NULL,
-  password_hash VARCHAR(255) NOT NULL, -- bcryptjs hash
-  created_at TIMESTAMP DEFAULT NOW(),
-  last_login TIMESTAMP
-);
-
--- User card ownership with ordering
-CREATE TABLE user_cards (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id UUID REFERENCES users(id) ON DELETE CASCADE,
-  card_id UUID REFERENCES cards(id) ON DELETE CASCADE,
-  display_order INTEGER DEFAULT 0,
-  added_at TIMESTAMP DEFAULT NOW(),
-  UNIQUE(user_id, card_id)
-);
-```
-
-### **Performance Optimizations**
-```sql
--- Critical indexes for fast queries
-CREATE INDEX idx_card_rewards_category_multiplier
-ON card_rewards(category, multiplier DESC)
-WHERE end_date IS NULL OR end_date >= CURRENT_DATE;
-
-CREATE INDEX idx_user_cards_user_order
-ON user_cards(user_id, display_order);
-
-CREATE INDEX idx_cards_issuer_network
-ON cards(issuer, network);
-
--- Composite index for portfolio analysis
-CREATE INDEX idx_portfolio_analysis
-ON card_rewards(card_id, category, multiplier, cap, portal_only);
-```
-
-## 🎨 **Frontend Architecture & Design System**
-
-### **Tailwind CSS v4 Configuration**
-```javascript
-// tailwind.config.js - CSS-in-JS with custom design tokens
-export default {
-  content: ['./src/**/*.{js,ts,jsx,tsx}'],
-  theme: {
-    extend: {
-      colors: {
-        'card-blue': 'hsl(var(--card-blue))',
-        'reward-green': 'hsl(var(--reward-green))',
-        'cap-warning': 'hsl(var(--cap-warning))',
-        'destructive': 'hsl(var(--destructive))'
-      },
-      spacing: {
-        '0.5': '0.125rem', // 2px
-        '18': '4.5rem',    // 72px
-        '88': '22rem'      // 352px
-      }
-    }
-  }
-}
-```
-
-### **Component Architecture with TypeScript**
-```typescript
-// Interface-driven component design
-interface CardComponentProps {
-  card: {
-    id: string;
-    name: string;
-    issuer: 'Chase' | 'Amex' | 'Discover' | 'Capital One' | 'Citi';
-    annualFee: number;
-    rewards: CardReward[];
-  };
-  onDragEnd: (result: DropResult) => void;
-  isOptimistic?: boolean;
-}
-
-// Strict TypeScript with no 'any' types
-export const CardComponent: React.FC<CardComponentProps> = ({ card, onDragEnd, isOptimistic = false }) => {
-  const { attributes, listeners, setNodeRef, transform, transition } = useSortable({
-    id: card.id,
-    disabled: isOptimistic
-  });
-  // Implementation with full type safety
-};
-```
-
-## 🔐 **Security Implementation Details**
-
-### **JWT Authentication System**
-```javascript
-// Token generation with specific configuration
-const jwt = require('jsonwebtoken');
-const bcrypt = require('bcryptjs');
-
-// Password hashing with 12 salt rounds (2^12 = 4096 iterations)
-const hashPassword = async (password) => {
-  return await bcrypt.hash(password, 12);
-};
-
-// JWT token with 24-hour expiration
-const generateToken = (userId) => {
-  return jwt.sign(
-    { userId, iat: Math.floor(Date.now() / 1000) },
-    process.env.JWT_SECRET,
-    { algorithm: 'HS256', expiresIn: '24h' }
-  );
-};
-```
-
-### **Input Validation & Sanitization**
-```javascript
-// express-validator middleware with custom rules
-const { body, param, validationResult } = require('express-validator');
-
-const purchaseValidation = [
-  body('description')
-    .isString()
-    .isLength({ min: 1, max: 500 })
-    .trim()
-    .escape(), // XSS prevention
-  body('amount')
-    .optional()
-    .isFloat({ min: 0, max: 999999.99 })
-    .toFloat(),
-  body('date')
-    .optional()
-    .isISO8601()
-    .toDate()
-];
-```
-
-### **Database Security**
-```javascript
-// Parameterized queries preventing SQL injection
-const getUserCards = async (userId) => {
-  const query = `
-    SELECT c.*, json_agg(cr) as rewards
-    FROM cards c
-    LEFT JOIN card_rewards cr ON c.id = cr.card_id
-    INNER JOIN user_cards uc ON c.id = uc.card_id
-    WHERE uc.user_id = $1
-    GROUP BY c.id
-  `;
-  return await pool.query(query, [userId]); // Parameterized
-};
-```
-
-## 🧪 **Testing & Development Workflow**
-
-### **API Testing with Specific Endpoints**
-```bash
-# Test categorization system
-curl -X POST localhost:4000/api/recommend-card \
-  -H "Content-Type: application/json" \
-  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." \
-  -d '{
-    "description": "UBER *TRIP 2025-01-15 SF",
-    "amount": 45.80,
-    "detectionMethod": "semantic"
-  }'
-
-# Test portfolio analysis
-curl -X POST localhost:4000/api/cards/analyze-portfolio \
-  -H "Authorization: Bearer TOKEN" \
-  -d '{"mode": "auto"}'
-
-# Database performance test
-cd backend && node -e "
-  const pool = require('./lib/db');
-  console.time('query');
-  pool.query('SELECT COUNT(*) FROM card_rewards WHERE category = $1', ['Dining'])
-    .then(r => { console.timeEnd('query'); console.log(r.rows); });
-"
-```
-
-### **TypeScript Compilation & Validation**
-```bash
-# Backend TypeScript compilation
-cd backend && npx tsc --noEmit --strict
-
-# Frontend type checking with Next.js
-cd frontend && npx tsc --noEmit
-
-# ESLint with specific rules for no 'any' types
-npx eslint --ext .ts,.tsx . --rule "@typescript-eslint/no-explicit-any: error"
-```
-
-## 🏗️ **Deployment Architecture**
-
-### **Vercel Serverless Configuration**
-```javascript
-// vercel.json for backend
-{
-  "version": 2,
-  "builds": [{ "src": "index.js", "use": "@vercel/node@3.0.0" }],
-  "routes": [{ "src": "/(.*)", "dest": "index.js" }],
-  "env": {
-    "DATABASE_URL": "@database-url",
-    "JWT_SECRET": "@jwt-secret",
-    "PINECONE_API_KEY": "@pinecone-key",
-    "OPENAI_API_KEY": "@openai-key"
-  },
-  "functions": {
-    "index.js": {
-      "memory": 1024,
-      "maxDuration": 10
-    }
-  }
-}
-```
-
-### **Database Connection Pooling**
-```javascript
-// Production PostgreSQL configuration
-const { Pool } = require('pg');
-
-const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-  ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false,
-  max: 20,                // Maximum pool size
-  idleTimeoutMillis: 30000, // Close idle clients after 30s
-  connectionTimeoutMillis: 2000, // Return error after 2s if can't connect
-});
-```
-
-## 🔧 **Production Optimizations**
-
-### **Frontend Bundle Analysis**
-```bash
-# Analyze bundle size and dependencies
-cd frontend && npm run build
-npx @next/bundle-analyzer
-
-# Results show:
-# - Next.js framework: 85KB gzipped
-# - Custom components: 45KB gzipped
-# - Tailwind CSS: 12KB gzipped
-# - @dnd-kit libraries: 28KB gzipped
-# - Zustand: 7KB gzipped
-```
-
-### **Database Query Optimization**
-```sql
--- Optimized portfolio analysis query
-EXPLAIN (ANALYZE, BUFFERS)
-WITH user_best_rates AS (
-  SELECT category, MAX(multiplier) as rate
-  FROM card_rewards cr
-  JOIN user_cards uc ON cr.card_id = uc.card_id
-  WHERE uc.user_id = $1
-  GROUP BY category
-)
-SELECT category, rate FROM user_best_rates;
-
--- Uses index: idx_card_rewards_category_multiplier
--- Buffers: shared hit=47 read=3
-```
-
-## 📚 **Technical Documentation**
-
-- **[Backend API Documentation](backend/README.md)** - Express.js implementation, PostgreSQL schema, AI integration
-- **[Development Workflow](CLAUDE.md)** - TypeScript rules, testing commands, deployment process
-
-## 🛠️ **Development Commands**
-
-Try the whole app without a database or any API keys. The API starts with every card
-loaded into memory, and forgets accounts when it stops:
+1. Copy `backend/.env.example` to `backend/.env` and set `DATABASE_URL` and `JWT_SECRET`. The Pinecone and OpenAI keys are optional.
+2. Copy `frontend/.env.example` to `frontend/.env.local`.
+3. In `backend`, create the tables, load the cards and start the API:
 
 ```bash
-cd backend && npm install && npm run dev:local   # http://localhost:4000
-cd frontend && npm install && npm run dev        # http://localhost:3000
+npm run init-db
+npm run import-cards              # preview only
+npm run import-cards -- --apply   # save the changes
+npm start
 ```
 
-With your own database, copy `backend/.env.example` to `backend/.env` and
-`frontend/.env.example` to `frontend/.env.local`, then use `node index.js` for the API.
+</details>
+
+### Checks
 
 ```bash
-# Checks
 cd backend && npm test
 cd frontend && npx tsc --noEmit && npm run lint && npm run build
 ```
 
-## 💱 **What points are worth**
+The 33 backend tests cover the reward rules, the API and the data import.
 
-Cards are ranked by the percent you get back: points per dollar times cents per point.
-Airline and hotel points have a default value in `backend/services/pointPrograms.js`. Bank
-points are worth the best option in their own list of cash, travel and transfer partners.
-People can change values on the Points page, or give one card its own value from that card in
-My cards. The choices are kept in their browser. Rates that need a bank's travel portal are shown
-separately and never decide the ranking.
+## Project structure
 
-## 🗂️ **Card data**
+```text
+backend/
+  routes/       API endpoints
+  services/     categorizer, rewards engine, points values, portfolio analyzer
+  data/         card catalog
+  scripts/      schema, data import, local development server
+  test/         automated tests
+frontend/src/
+  app/          pages
+  components/   ask, cards, discover, points, shared UI
+  lib/          API client and helpers
+  store/        saved preferences and session
+docs/screenshots/
+```
 
-`backend/data/Chase_AE_BOFA_C1.json` holds every card and its rewards, last checked in
-December 2026. To load it into the database in
-`backend/.env`, run `npm run import-cards` in `backend` to see what would change, then
-`npm run import-cards -- --apply`. That saves a backup in `backend/backups` first.
+## Current limits
 
-- `category` is a purchase category, `All` for the base rate, or a store from
-  `backend/services/stores.js` such as `United` or `Amazon`. Store rates only count when
-  the purchase names that store.
-- `Flights`, `Hotels` and `Transit` use a card's `Travel` rate unless it lists its own.
-- `reward_type` says how a rate is paid:
-  - `fixed`: always.
-  - `rotating`: between its start and end dates, once the owner activates it. Write the
-    deadline in the notes as "Activate by March 14, 2027" or "Activation opens March 15, 2027".
-    Add new quarters when the bank announces them.
-  - `choice`: only in the one category the owner has picked. Gas until they do.
-  - `partner`: a limited offer, such as Lyft. It counts, but is listed last.
-
-Which quarters are activated, chosen categories, quick picks and category order are kept in
-the person's browser.
-
-Deploy the code and import this data together. The older data uses `Hotels` and `Flights`
-for rates that only apply at one hotel chain or airline, which this code would apply
-everywhere.
+- Spending is not tracked, so each recommendation assumes the full cap is still available.
+- Preferences and custom points values are saved in the browser, not the account.
+- Default points values are estimates, and card offers change. Check the bank's terms before relying on a rate.
