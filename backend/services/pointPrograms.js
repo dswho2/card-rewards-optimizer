@@ -3,12 +3,13 @@
 //
 // Airline and hotel values are in cents per point: the lower of two published December 2026
 // valuations (Upgraded Points and One Mile at a Time; The Points Guy for ANA). Bank points
-// have no value of their own. By default they are worth the best thing on their list, so
-// the number shown is always one the user can find below it. Users can change every one.
+// have no value of their own. By default they are worth what they fetch without transferring
+// them: 1 cent, as cash back at Chase and on travel at Amex and Capital One, whose cash back
+// pays less. Picking a transfer partner changes that. Users can change every one.
 
 /** The most valuable option in the program's list. */
 const best = { id: 'best', label: 'Best value' };
-/** Whatever the user types. Starts at the best value. */
+/** Whatever the user types. Starts at the default value. */
 const custom = { id: 'custom', label: 'Your own value' };
 const typical = (cpp) => ({ id: 'typical', label: 'Typical value', cpp });
 const cash = (cpp) => ({ id: 'cash', label: 'Cash back', cpp });
@@ -16,12 +17,13 @@ const travel = (label, cpp) => ({ id: 'travel', label, cpp });
 /** Points moved to a partner are worth what the partner's own points are worth. */
 const transfer = (partner, ratio = 1, extra = {}) => ({ id: partner, partner, ratio, ...extra });
 
+// The first option of each program is its default.
 const PROGRAMS = {
   chase: {
     name: 'Chase Ultimate Rewards',
     kind: 'bank',
     options: [
-      best, custom, cash(1), travel('Chase Travel', 1),
+      cash(1), travel('Chase Travel', 1), best, custom,
       // Since October 2026 only the Sapphire Reserve moves points to Hyatt one for one
       transfer('hyatt', 0.75, { betterWith: { card: /sapphire reserve/i, ratio: 1 } }),
       transfer('united'), transfer('southwest'), transfer('aeroplan'), transfer('flyingblue'),
@@ -33,7 +35,7 @@ const PROGRAMS = {
     name: 'Amex Membership Rewards',
     kind: 'bank',
     options: [
-      best, custom, cash(0.6), travel('Amex Travel flights', 1),
+      travel('Amex Travel flights', 1), cash(0.6), best, custom,
       transfer('delta'), transfer('aeroplan'), transfer('flyingblue'), transfer('avios'),
       transfer('virgin'), transfer('jetblue', 0.8), transfer('ana'), transfer('singapore'),
       transfer('avianca'), transfer('cathay', 0.8), transfer('emirates', 0.8),
@@ -44,7 +46,7 @@ const PROGRAMS = {
     name: 'Capital One miles',
     kind: 'bank',
     options: [
-      best, custom, cash(0.5), travel('Travel purchases', 1),
+      travel('Travel purchases', 1), cash(0.5), best, custom,
       transfer('aeroplan'), transfer('flyingblue'), transfer('avios'), transfer('virgin'),
       transfer('jetblue', 0.6), transfer('singapore'), transfer('avianca'), transfer('turkish'),
       transfer('emirates', 0.75), transfer('wyndham'), transfer('choice'),
@@ -86,7 +88,7 @@ const CARD_PROGRAMS = [
   { card: /platinum card|american express (gold|green)/i, program: 'amex' },
   { card: /bank of america (travel|premium)/i, program: 'bofa' },
   { card: /venture|spark .*miles/i, program: 'capitalone' },
-  { card: /savor|quicksilver|spark .*cash/i, program: 'capitalone', needs: /venture (x|rewards)|spark .*miles/i, needsName: 'a Venture or Spark Miles card' },
+  { card: /savor|quicksilver|spark .*cash/i, program: 'capitalone', needs: /venture|spark .*miles/i, needsName: 'a Venture, VentureOne or Spark Miles card' },
 ];
 
 const PORTALS = { Chase: 'Chase Travel', 'American Express': 'Amex Travel', 'Capital One': 'Capital One Travel', 'Bank of America': 'BofA Travel Center' };
@@ -134,7 +136,7 @@ const round = (value) => Math.round(value * 1000) / 1000;
 function optionValue(programId, option, settings, heldNames) {
   if (option.id === 'best') return bestOption(programId, settings, heldNames).cents;
   if (option.id === 'custom') {
-    return settings.values[`${programId}.custom`] ?? bestOption(programId, settings, heldNames).cents;
+    return settings.values[`${programId}.custom`] ?? optionValue(programId, PROGRAMS[programId].options[0], settings, heldNames);
   }
   if (!option.partner) return settings.values[`${programId}.${option.id}`] ?? option.cpp;
   return round(transferRatio(option, heldNames) * optionValue(option.partner, findOption(option.partner, 'typical'), settings));

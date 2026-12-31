@@ -121,7 +121,7 @@ test('a corrected category and points settings change the recommendation', async
 
   const dinner = await ask({});
   assert.equal(dinner.recommendations[0].cardName, 'American Express Gold Card');
-  assert.equal(dinner.recommendations[0].rewardValue, '5.60');
+  assert.equal(dinner.recommendations[0].rewardValue, '4.00');
 
   const asCash = await ask({ pointSettings: { redeem: { amex: 'cash' } } });
   assert.notEqual(asCash.recommendations[0].cardName, 'American Express Gold Card');

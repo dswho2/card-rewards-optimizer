@@ -84,12 +84,20 @@ test('points are worth what they are redeemed for', () => {
   const preferred = 'Chase Sapphire Preferred';
 
   assert.equal(worth('Blue Cash Preferred Card', []), 1);
+  // 1 cent until the user picks a transfer partner
+  assert.equal(worth(preferred, []), 1);
+  assert.equal(worth(reserve, []), 1);
+  assert.equal(worth('American Express Gold Card', []), 1);
+  assert.equal(worth('Capital One Venture Rewards', []), 1);
+  assert.equal(worth(reserve, [], { redeem: { chase: 'southwest' } }), 1.2);
+  assert.equal(worth(preferred, [], { redeem: { chase: 'custom' } }), 1);
   // Best listed option: Aeroplan at 1.4
-  assert.equal(worth(preferred, []), 1.4);
+  const best = { redeem: { chase: 'best', capitalone: 'best' } };
+  assert.equal(worth(preferred, [], best), 1.4);
   assert.equal(worth(preferred, [], { redeem: { chase: 'cash' } }), 1);
   assert.equal(worth(preferred, [], { redeem: { chase: 'custom' }, values: { 'chase.custom': 2 } }), 2);
   // Raising one partner raises the best value with it
-  assert.equal(worth(preferred, [], { values: { 'united.typical': 1.9 } }), 1.9);
+  assert.equal(worth(preferred, [], { ...best, values: { 'united.typical': 1.9 } }), 1.9);
 
   // A partner's points keep their own value, times the transfer ratio
   assert.equal(worth(preferred, [], { redeem: { chase: 'united' }, values: { 'united.typical': 3 } }), 3);
@@ -97,17 +105,25 @@ test('points are worth what they are redeemed for', () => {
   assert.equal(worth(reserve, [], { redeem: { chase: 'hyatt' } }), 1.4);
 
   // Freedom and Savor earn cash back unless held with a card that turns it into points
-  assert.equal(worth('Chase Freedom Flex', []), 1);
-  assert.equal(worth('Chase Freedom Flex', [preferred]), 1.4);
+  const southwest = { redeem: { chase: 'southwest' } };
+  assert.equal(worth('Chase Freedom Unlimited', [], southwest), 1);
+  assert.equal(worth('Chase Freedom Unlimited', [reserve]), 1);
+  assert.equal(worth('Chase Freedom Unlimited', [reserve], southwest), 1.2);
+  assert.equal(worth('Chase Freedom Unlimited', [preferred], southwest), 1.2);
+  assert.equal(worth('Capital One Savor Rewards', [], best), 1);
+  assert.equal(worth('Capital One Savor Rewards', ['Capital One VentureOne Rewards'], best), 1.4);
   assert.equal(worth('Capital One Savor Rewards', ['Capital One Venture Rewards'], { redeem: { capitalone: 'cash' } }), 1);
 });
 
-test('no bank is worth more by default than the best option in its list', () => {
+test('bank points default to 1 cent, and best value is the highest option listed', () => {
   const settings = cleanSettings(null);
-  for (const { kind, options } of describePrograms(settings, [])) {
-    if (kind !== 'bank' || options.length < 2) continue;
+  for (const { kind, selected, options } of describePrograms(settings, [])) {
+    if (kind !== 'bank') continue;
+    const cents = (id) => options.find((option) => option.id === id)?.centsPerPoint;
+    assert.equal(cents(selected), 1);
+    if (options.length < 2) continue;
     const real = options.filter((option) => !['best', 'custom'].includes(option.id));
-    assert.equal(options[0].centsPerPoint, Math.max(...real.map((option) => option.centsPerPoint)));
+    assert.equal(cents('best'), Math.max(...real.map((option) => option.centsPerPoint)));
   }
 });
 

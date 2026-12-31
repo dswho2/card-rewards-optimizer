@@ -139,7 +139,8 @@ export default function PointsView() {
 
       <p className="mt-8 max-w-2xl text-sm text-muted">
         Airline and hotel defaults are the lower of two published December 2026 valuations, from Upgraded Points and
-        One Mile at a Time, or The Points Guy for ANA. A bank&apos;s best value is the highest option in its own list.
+        One Mile at a Time, or The Points Guy for ANA. Bank points start at 1 cent, their value without transferring them.
+        A bank&apos;s best value is the highest option in its own list.
         Your changes are saved in this browser{isSample ? '.' : ', not in your account.'}
       </p>
     </>

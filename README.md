@@ -118,6 +118,7 @@ percent back = points per dollar × cents per point
 - Rotating categories count only once the user has activated them.
 - Store-only rates count only when the purchase names that store.
 - Portal rates are shown separately and never decide the ranking, because they only apply to travel booked through the bank.
+- Bank points default to 1 cent, their value without transferring them. Choosing a transfer partner changes it.
 - Some cash back cards earn transferable points only when paired with another card, so their value depends on the rest of the wallet.
 
 The portfolio analyzer uses the same rules, so Discover and Ask agree with each other.
