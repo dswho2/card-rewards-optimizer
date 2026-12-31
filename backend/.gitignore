@@ -5,3 +5,4 @@
 
 data/images/*
 !.env.example
+backups/

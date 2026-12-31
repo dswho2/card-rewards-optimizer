@@ -539,7 +539,9 @@ separately and never decide the ranking.
 ## 🗂️ **Card data**
 
 `backend/data/Chase_AE_BOFA_C1.json` holds every card and its rewards, last checked in
-December 2026. `backend/scripts/importCards.ts` loads it into a database.
+December 2026. To load it into the database in
+`backend/.env`, run `npm run import-cards` in `backend` to see what would change, then
+`npm run import-cards -- --apply`. That saves a backup in `backend/backups` first.
 
 - `category` is a purchase category, `All` for the base rate, or a store from
   `backend/services/stores.js` such as `United` or `Amazon`. Store rates only count when

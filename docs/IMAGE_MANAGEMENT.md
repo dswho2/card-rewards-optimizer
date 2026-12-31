@@ -33,7 +33,7 @@ backend/
   scripts/
     uploadCardImages.js              # Upload to Vercel Blob
     updateCardImages.js              # Update JSON with blob URLs
-    importCards.ts                   # Import to database
+    importCards.js                   # Import to database
 ```
 
 ## Workflow
@@ -96,7 +96,7 @@ node scripts/updateCardImages.js
 
 ### 4. Import to Database
 ```bash
-node scripts/importCards.ts updated-cards.json
+node scripts/importCards.js --apply updated-cards.json
 ```
 
 </details>

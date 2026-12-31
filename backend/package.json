@@ -6,7 +6,7 @@
   "scripts": {
     "test": "node --test test/*.test.js",
     "init-db": "ts-node scripts/initSchema.ts",
-    "import-cards": "ts-node scripts/importCards.ts",
+    "import-cards": "node scripts/importCards.js",
     "start": "node index.js",
     "dev:local": "node scripts/devLocal.js"
   },
