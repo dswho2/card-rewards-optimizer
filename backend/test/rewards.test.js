@@ -167,6 +167,10 @@ test('store rates only count at that store', async () => {
   assert.equal(await rate('New shoes online'), 1);
   assert.deepEqual(findStores('Travel around the United States'), []);
   assert.deepEqual(findStores('Uber Eats'), ['Uber Eats']);
+  assert.deepEqual(findStores('Comfort Inn in Denver'), ['Choice Hotels']);
+  assert.deepEqual(findStores('Verizon phone bill'), ['Phone plans']);
+  assert.deepEqual(findStores("Paint from Lowe's"), ['Home improvement']);
+  assert.deepEqual(findStores('phone case'), []);
 });
 
 test('rotating categories pay only in their quarter and once activated', () => {

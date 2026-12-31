@@ -14,7 +14,7 @@ Type "dinner with friends, $120" and it works out the spending category, applies
 - **Modeled 24 points programs** (4 bank, 14 airline, 6 hotel) with transfer partners and ratios, so 4x on one card can be compared fairly with 3x on another. Every value can be changed per program or per card.
 - **Designed a tiered text classifier** that settles clear purchases with fast local matching, and only calls vector search or a language model when it is unsure. It works fully with no AI keys at all.
 - **Built an interactive 3D chart in Three.js** with custom projection and hit testing, drag to reorder, light and dark themes, and a layout for phones. The 3D code is only downloaded when someone opens it.
-- **Curated a dataset of 51 cards and 214 reward rules** across Chase, Capital One, American Express and Bank of America, last checked in December 2026.
+- **Curated a dataset of 59 cards and 248 reward rules** across Chase, Capital One, American Express, Bank of America and Wells Fargo, last checked in December 2026.
 - **Made live data updates safe.** The import tool previews changes by default, writes a backup, and applies everything in one transaction, without breaking the cards people have saved.
 - **Set up a one-command local environment** that runs the whole API on an in-memory Postgres, with no accounts or keys. The automated tests run on the same setup.
 

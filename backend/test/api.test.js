@@ -88,7 +88,7 @@ test('negative amounts are refused', async () => {
 
 test('card search filters combine', async () => {
   const search = async (query) => (await request(app).get('/api/cards').query(query)).body.cards;
-  assert.equal(cards.length, 51);
+  assert.equal(cards.length, 59);
   const found = await search({ reward_category: 'Dining', min_multiplier: 3, annual_fee: '0' });
   assert.ok(found.length > 0 && found.length < cards.length);
   for (const card of found) {

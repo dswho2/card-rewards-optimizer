@@ -65,6 +65,14 @@ const CARD_COLORS: [RegExp, string][] = [
   [/quicksilver/i, '#7d8896'],
   [/venture x/i, '#17618c'],
   [/capital one/i, '#24468f'],
+  [/active cash/i, '#a3343c'],
+  [/autograph journey/i, '#4a4346'],
+  [/autograph/i, '#6a2a66'],
+  [/reflect/i, '#a01c28'],
+  [/signify/i, '#3f4248'],
+  [/one key/i, '#2a3570'],
+  [/choice privileges select/i, '#34453f'],
+  [/choice privileges/i, '#e8722a'],
 ];
 
 export const cardColor = (name: string) =>
@@ -77,7 +85,7 @@ export function shortName(name: string): string {
     .replace(/^The (New )?/, '')
     .replace(/^Bank of America /, 'BofA ')
     .replace(/^American Express /, 'Amex ')
-    .replace(/^(Chase|Capital One) /, '')
+    .replace(/^(Chase|Capital One|Wells Fargo) /, '')
     .replace(/ (American Express|Credit)? ?Card$/, '')
     .replace(/ Rewards$/, '');
   return short === 'Platinum Mastercard' ? 'Capital One Platinum' : short;

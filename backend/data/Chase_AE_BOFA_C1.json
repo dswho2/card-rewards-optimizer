@@ -2594,5 +2594,416 @@
                 "notes": "1.5x on everything else"
             }
         ]
+    },
+    {
+        "name": "Wells Fargo Active Cash",
+        "issuer": "Wells Fargo",
+        "network": "Visa",
+        "annual_fee": 0,
+        "image_url": null,
+        "rewards": [
+            {
+                "category": "All",
+                "multiplier": 2,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "2x on everything"
+            }
+        ]
+    },
+    {
+        "name": "Wells Fargo Autograph",
+        "issuer": "Wells Fargo",
+        "network": "Visa",
+        "annual_fee": 0,
+        "image_url": null,
+        "rewards": [
+            {
+                "category": "Dining",
+                "multiplier": 3,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Restaurants, bars, fast food and caterers"
+            },
+            {
+                "category": "Travel",
+                "multiplier": 3,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Car rentals, cruises, travel agencies, discount travel sites and campgrounds"
+            },
+            {
+                "category": "Flights",
+                "multiplier": 3,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Airlines"
+            },
+            {
+                "category": "Hotels",
+                "multiplier": 3,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Hotels, motels and timeshares"
+            },
+            {
+                "category": "Transit",
+                "multiplier": 3,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Trains, taxis, ferries, tolls and parking"
+            },
+            {
+                "category": "Gas",
+                "multiplier": 3,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Gas stations and electric vehicle charging"
+            },
+            {
+                "category": "Streaming",
+                "multiplier": 3,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Popular streaming services, cable and other pay TV"
+            },
+            {
+                "category": "Phone plans",
+                "multiplier": 3,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Cell phone and landline plans"
+            },
+            {
+                "category": "All",
+                "multiplier": 1,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "1x on everything else"
+            }
+        ]
+    },
+    {
+        "name": "Wells Fargo Autograph Journey",
+        "issuer": "Wells Fargo",
+        "network": "Visa",
+        "annual_fee": 95,
+        "image_url": null,
+        "rewards": [
+            {
+                "category": "Hotels",
+                "multiplier": 5,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Hotels and motels"
+            },
+            {
+                "category": "Flights",
+                "multiplier": 4,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Airlines"
+            },
+            {
+                "category": "Travel",
+                "multiplier": 3,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Timeshares, car rentals, cruises, travel agencies, discount travel sites and campgrounds"
+            },
+            {
+                "category": "Dining",
+                "multiplier": 3,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Restaurants, bars, fast food and caterers"
+            },
+            {
+                "category": "Transit",
+                "multiplier": 1,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Not part of the travel bonus"
+            },
+            {
+                "category": "All",
+                "multiplier": 1,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "1x on everything else"
+            }
+        ]
+    },
+    {
+        "name": "Wells Fargo Reflect",
+        "issuer": "Wells Fargo",
+        "network": "Visa",
+        "annual_fee": 0,
+        "image_url": null,
+        "rewards": []
+    },
+    {
+        "name": "Wells Fargo Signify Business Cash",
+        "issuer": "Wells Fargo",
+        "network": "Mastercard",
+        "annual_fee": 0,
+        "image_url": null,
+        "rewards": [
+            {
+                "category": "All",
+                "multiplier": 2,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "2x on all business purchases"
+            }
+        ]
+    },
+    {
+        "name": "One Key Mastercard",
+        "issuer": "Wells Fargo",
+        "network": "Mastercard",
+        "annual_fee": 0,
+        "image_url": null,
+        "rewards": [
+            {
+                "category": "Travel",
+                "multiplier": 3,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": true,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Anything booked through Expedia, Hotels.com or Vrbo"
+            },
+            {
+                "category": "Dining",
+                "multiplier": 3,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Dining"
+            },
+            {
+                "category": "Grocery",
+                "multiplier": 3,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Grocery stores, supermarkets, delis and bakeries"
+            },
+            {
+                "category": "Gas",
+                "multiplier": 3,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Gas stations and electric vehicle charging"
+            },
+            {
+                "category": "All",
+                "multiplier": 1.5,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "1.5x on everything else. Paid in OneKeyCash, which only works on Expedia, Hotels.com and Vrbo"
+            }
+        ]
+    },
+    {
+        "name": "Choice Privileges Mastercard",
+        "issuer": "Wells Fargo",
+        "network": "Mastercard",
+        "annual_fee": 0,
+        "image_url": null,
+        "rewards": [
+            {
+                "category": "Choice Hotels",
+                "multiplier": 5,
+                "reward_type": "partner",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Stays booked at participating Choice hotels"
+            },
+            {
+                "category": "Grocery",
+                "multiplier": 3,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Grocery stores, supermarkets, delis and bakeries"
+            },
+            {
+                "category": "Gas",
+                "multiplier": 3,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Gas stations and electric vehicle charging"
+            },
+            {
+                "category": "Home improvement",
+                "multiplier": 3,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Hardware, furniture, garden and other home improvement stores"
+            },
+            {
+                "category": "Phone plans",
+                "multiplier": 3,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Telephone plans"
+            },
+            {
+                "category": "All",
+                "multiplier": 1,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "1x on everything else"
+            }
+        ]
+    },
+    {
+        "name": "Choice Privileges Select Mastercard",
+        "issuer": "Wells Fargo",
+        "network": "Mastercard",
+        "annual_fee": 95,
+        "image_url": null,
+        "rewards": [
+            {
+                "category": "Choice Hotels",
+                "multiplier": 10,
+                "reward_type": "partner",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Stays booked at participating Choice hotels"
+            },
+            {
+                "category": "Grocery",
+                "multiplier": 5,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Grocery stores, supermarkets, delis and bakeries"
+            },
+            {
+                "category": "Gas",
+                "multiplier": 5,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Gas stations and electric vehicle charging"
+            },
+            {
+                "category": "Home improvement",
+                "multiplier": 5,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Hardware, furniture, garden and other home improvement stores"
+            },
+            {
+                "category": "Phone plans",
+                "multiplier": 5,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "Telephone plans"
+            },
+            {
+                "category": "All",
+                "multiplier": 1,
+                "reward_type": "fixed",
+                "cap": null,
+                "portal_only": false,
+                "start_date": null,
+                "end_date": null,
+                "notes": "1x on everything else"
+            }
+        ]
     }
 ]
